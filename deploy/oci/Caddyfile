@@ -1,0 +1,8 @@
+shelfhub.in {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.shelfhub.in {
+	redir https://shelfhub.in{uri} permanent
+}

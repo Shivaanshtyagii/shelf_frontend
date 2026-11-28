@@ -1,0 +1,53 @@
+name: Frontend CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      NEXT_PUBLIC_SHELF_NEON_AUTH: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Package standalone frontend
+        if: github.event_name == 'push'
+        run: |
+          cp -R .next/static .next/standalone/.next/
+          if [ -d public ]; then
+            cp -R public .next/standalone/
+          fi
+          tar -czf "$RUNNER_TEMP/frontend-$GITHUB_SHA.tar.gz" -C .next/standalone .
+      - name: Publish OCI build
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=oci-builds
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "OCI builds" --notes "Recent verified main builds for OCI."
+          gh release upload "$tag" "$RUNNER_TEMP/frontend-$GITHUB_SHA.tar.gz" --clobber
+          gh release view "$tag" --json assets --jq '.assets | sort_by(.updatedAt) | reverse | .[5:] | .[].name' |
+            while IFS= read -r asset; do
+              gh release delete-asset "$tag" "$asset" --yes
+            done
+    concurrency:
+      group: frontend-ci-${{ github.ref }}
+      cancel-in-progress: true

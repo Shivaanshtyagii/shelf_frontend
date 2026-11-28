@@ -1,0 +1,22 @@
+[Unit]
+Description=Shelf Next.js web server
+Wants=network-online.target shelf-api.service
+After=network-online.target shelf-api.service
+
+[Service]
+Type=exec
+User=shelf-web
+Group=shelf-web
+WorkingDirectory=/opt/shelf/frontend
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/shelf/web.env
+ExecStart=/usr/local/bin/node /opt/shelf/frontend/node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
