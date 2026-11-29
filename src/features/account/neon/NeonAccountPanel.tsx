@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { ProfileEditor } from "@/features/account/profile/ProfileEditor";
 import { Feedback } from "@/ui/Feedback";
 import { currentMember } from "../session";
 import type { Member } from "../model";
@@ -93,8 +94,9 @@ export function NeonAccountPanel() {
       });
     }}>
       <label>Display name<input name="displayName" defaultValue={member.displayName} required maxLength={80} /></label>
-      <button disabled={busy}>Save profile</button>
+      <button disabled={busy}>Save display name</button>
     </form>
+    <ProfileEditor key={member.id} />
     {!member.verified && <button disabled={busy} onClick={() => void perform(async () => {
       check(await neonClient.emailOtp.sendVerificationOtp({ email: member.email, type: "email-verification" }));
       setVerificationEmail(member.email);
