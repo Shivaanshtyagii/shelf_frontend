@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { currentMember } from "@/features/account/session";
 import { api, message } from "@/lib/api";
 import type { Member } from "@/features/account/model";
+import { ProfileEditor } from "@/features/account/profile/ProfileEditor";
 import { Feedback } from "@/ui/Feedback";
 
 export function AccountPanel() {
@@ -83,8 +84,9 @@ export function AccountPanel() {
         void send("me", { displayName: new FormData(event.currentTarget).get("displayName") }, "Profile saved.", "PUT");
       }}>
         <label>Display name<input name="displayName" required maxLength={80} defaultValue={member.displayName} /></label>
-        <button type="submit" disabled={busy}>Save profile</button>
+        <button type="submit" disabled={busy}>Save display name</button>
       </form>
+    <ProfileEditor key={member.id} />
       <div className="row">
         {!member.verified && <button className="secondary" disabled={busy} onClick={() => void send("resend", { email: member.email }, "Check your inbox for the verification link.")}>Resend link</button>}
         <button className="secondary" disabled={busy} onClick={() => void send("logout", undefined, "Signed out.")}>Sign out</button>
