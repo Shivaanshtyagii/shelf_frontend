@@ -3,8 +3,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
 import { Feedback } from "@/ui/Feedback";
+import { AcademicFields } from "./AcademicFields";
 
 type Profile = {
+  collegeCode: string | null;
   fullName: string | null;
   contactEmail: string | null;
   mobileNumber: string | null;
@@ -42,6 +44,7 @@ export function ProfileEditor() {
         method: "PUT",
         body: {
           ...Object.fromEntries(fields),
+          collegeCode: fields.get("collegeCode") || null,
           semester: optionalNumber("semester"),
           studyYear: optionalNumber("studyYear"),
           profileVersion: profile.profileVersion,
@@ -68,9 +71,7 @@ export function ProfileEditor() {
     </fieldset>
     <fieldset className="stack" disabled={saving}>
       <legend>College info</legend>
-      <label>College or university<input name="collegeName" maxLength={200} defaultValue={profile.collegeName ?? ""} /></label>
-      <label>Course or degree<input name="course" placeholder="e.g. B.Tech" maxLength={120} defaultValue={profile.course ?? ""} /></label>
-      <label>Branch or specialisation<input name="specialisation" maxLength={160} defaultValue={profile.specialisation ?? ""} /></label>
+      <AcademicFields profile={profile} />
       <label>Semester<input name="semester" type="number" min={1} max={99} defaultValue={profile.semester ?? ""} /></label>
       <label>Current year of study<input name="studyYear" type="number" min={1} max={99} defaultValue={profile.studyYear ?? ""} /></label>
     </fieldset>

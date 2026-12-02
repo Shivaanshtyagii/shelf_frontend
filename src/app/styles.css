@@ -105,3 +105,13 @@ details form { margin-top: 0.6rem; }
   .site-header nav { gap: 0.2rem; }
   .site-header nav a { padding: 0.35rem; font-size: 0.9rem; }
 }
+
+.profile-combobox { position: relative; display: grid; gap: .35rem; }
+.profile-combobox ul {
+  position: absolute; inset: 100% 0 auto; z-index: 5; max-height: 15rem; overflow-y: auto;
+  margin: .15rem 0 0; padding: .25rem; list-style: none; border: 1px solid #b8c9c6;
+  border-radius: .5rem; background: white; color: #162828; box-shadow: 0 .3rem 1rem #142c281a;
+}
+.profile-combobox li { padding: .5rem .65rem; cursor: pointer; border-radius: .3rem; }
+.profile-combobox li:hover, .profile-combobox li[aria-selected="true"] { background: #e7f2ef; }
+.profile-combobox small { display: block; }
