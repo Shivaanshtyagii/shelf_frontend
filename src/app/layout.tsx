@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Navigation } from "@/ui/Navigation";
+import { SiteFooter } from "@/ui/SiteFooter";
 import { AccountMenu } from "@/features/account/AccountMenu";
 import "./styles.css";
 
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#content">Skip to content</a>
         <Navigation account={<AccountMenu />} />
         <main id="content" className="shell">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );
