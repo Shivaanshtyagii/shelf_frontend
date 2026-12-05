@@ -4,5 +4,5 @@ export const metadata = { title: "Moderation" };
 
 export default function ModerationPage() {
   return <><section className="page-heading"><h1>Moderation</h1>
-    <p>Review listings, seller requests, directory submissions, and reports.</p></section><ReviewWorkspace /></>;
+    <p>Review listings, directory submissions, and reports.</p></section><ReviewWorkspace /></>;
 }

@@ -9,12 +9,10 @@ import type { Capabilities } from "@/lib/capabilities";
 import type { Listing } from "@/features/listings/model";
 import type { Member } from "@/features/account/model";
 import { Feedback } from "@/ui/Feedback";
-import { Scanner } from "./Scanner";
 import { ListingForm } from "@/features/listings/ListingForm";
 
 export function UploadWorkspace() {
   const draftId = useSearchParams().get("draft");
-  const [file, setFile] = useState<File>();
   const [member, setMember] = useState<Member>();
   const [capabilities, setCapabilities] = useState<Capabilities>();
   const [draft, setDraft] = useState<Listing>();
@@ -41,7 +39,6 @@ export function UploadWorkspace() {
   }, [draftId]);
 
   return <div className="stack generous">
-    <Scanner onUse={setFile} />
     <section className="panel stack">
       <h2>{draftId ? "Edit listing" : "Create a listing"}</h2>
       {loading ? <Feedback>Checking account and upload availability…</Feedback> : <>
@@ -49,7 +46,7 @@ export function UploadWorkspace() {
         {!member ? !error && <p><Link href="/account">Sign in</Link> to save a draft or upload an attachment.</p> :
           !member.verified ? <p><Link href="/account">Verify your account email</Link> to save a draft.</p> :
           (!draftId || draft?.id === draftId) &&
-            <ListingForm key={draftId ?? "new"} selectedScan={file} storageEnabled={Boolean(capabilities?.assets)}
+            <ListingForm key={draftId ?? "new"} storageEnabled={Boolean(capabilities?.assets)}
               original={draftId ? draft : undefined} />}
       </>}
     </section>
