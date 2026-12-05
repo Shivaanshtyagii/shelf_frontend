@@ -7,6 +7,7 @@ import { price } from "@/lib/format";
 import type { Card } from "@/features/listings/model";
 import { PickupMap } from "@/features/listings/PickupLocation";
 import { ExpandableMedia } from "@/features/listings/ListingMedia";
+import { NoteCard } from "./NoteCard";
 import { Feedback } from "@/ui/Feedback";
 
 export function ListingCard({ item, preview }: { item: Card; preview: boolean }) {
@@ -16,6 +17,7 @@ export function ListingCard({ item, preview }: { item: Card; preview: boolean })
   const [failedCover, setFailedCover] = useState<string>();
   const physical = item.scope === "CAMPUS_MARKETPLACE";
   const cover = apiUrl("/listings/" + item.id + "/attachment?inline=true");
+  if (!physical && !preview) return <NoteCard item={item} />;
   async function act(path: string, body: unknown, success: string) {
     setBusy(true);
     setStatus(undefined);
@@ -34,7 +36,7 @@ export function ListingCard({ item, preview }: { item: Card; preview: boolean })
     <article className="listing-card">
       <div className={"listing-art theme-" + (physical ? "ochre" : item.subject.length % 3)}>
         <span aria-hidden="true" className={physical ? "listing-object" : "listing-sheet"}><i /><i /><i /></span>
-        {physical && !preview && failedCover !== cover && <img src={cover} alt={physical ? item.title + ", cover photo" : ""}
+        {!preview && failedCover !== cover && <img src={cover} alt={physical ? item.title + ", cover photo" : ""}
           className="listing-cover" loading="lazy" onError={() => setFailedCover(cover)} />}
       </div>
       <div className="listing-body">
@@ -43,12 +45,10 @@ export function ListingCard({ item, preview }: { item: Card; preview: boolean })
         <p>{item.description}</p>
         <div className="card-actions">
           <strong>{item.priceMinor > 0 ? price(item.priceMinor) : "Free"}</strong>
-          {physical && !preview && <button type="button" disabled={busy} onClick={() => void act("/pickup", { listingId: item.id }, "Pickup requested.")}>Request pickup</button>}
+          {!preview && <button type="button" disabled={busy} onClick={() => void act("/pickup", { listingId: item.id }, "Pickup requested.")}>Request pickup</button>}
         </div>
         {!preview && <div className="row listing-extra">
-          {physical
-            ? <ExpandableMedia listing={item} />
-            : <a className="button" href={apiUrl("/listings/" + item.id + "/attachment")} download>Download PDF</a>}
+          <ExpandableMedia listing={item} />
           {physical && item.pickupLocation && <details><summary>Pickup location</summary><PickupMap location={item.pickupLocation} placeId={item.pickupPlaceId} /></details>}
           <button type="button" className="text-button" aria-expanded={reporting} onClick={() => setReporting(!reporting)}>Report</button>
         </div>}

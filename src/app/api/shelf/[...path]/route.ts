@@ -18,7 +18,7 @@ async function forward(request: Request, { params }: RouteContext<"/api/shelf/[.
   const { path } = await params;
   if (path.some((segment) => !/^[\w-]+$/.test(segment))) return problem(404, "Unknown Shelf route.");
   const resource = path.join("/");
-  const guestRead = read && (publicReads.has(resource) || /^institutions\/[\w-]+\/courses$/.test(resource));
+  const guestRead = read && (publicReads.has(resource) || /^explore\/[\w-]+\/preview$/.test(resource) || /^institutions\/[\w-]+\/courses$/.test(resource));
   const headers = new Headers();
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
