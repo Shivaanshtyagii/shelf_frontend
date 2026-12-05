@@ -15,6 +15,7 @@ jobs:
       contents: write
     env:
       NEXT_PUBLIC_SHELF_NEON_AUTH: "true"
+      NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ vars.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4

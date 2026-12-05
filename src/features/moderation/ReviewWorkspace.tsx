@@ -71,14 +71,6 @@ export function ReviewWorkspace() {
       </article>)}
     </section>
     <section className="panel stack">
-      <h2>Seller requests</h2>
-      {!queue.sellers.length && <p className="muted">No pending seller requests.</p>}
-      {queue.sellers.map((seller) => <article className="activity-row stack" key={seller}>
-        <p>Member ID <code>{seller}</code></p>
-        <ReviewForm busy={busy} submit={decision("/moderation/sellers/" + seller)}><DecisionInput /></ReviewForm>
-      </article>)}
-    </section>
-    <section className="panel stack">
       <h2>Directory and affiliation requests</h2>
       {!directory.length && <p className="muted">No pending directory requests.</p>}
       {directory.map((request) => <article key={request.id} className="activity-row stack">

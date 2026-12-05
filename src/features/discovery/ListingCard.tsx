@@ -5,13 +5,17 @@ import Link from "next/link";
 import { api, apiUrl, message } from "@/lib/api";
 import { price } from "@/lib/format";
 import type { Card } from "@/features/listings/model";
+import { PickupMap } from "@/features/listings/PickupLocation";
+import { ExpandableMedia } from "@/features/listings/ListingMedia";
 import { Feedback } from "@/ui/Feedback";
 
 export function ListingCard({ item, preview }: { item: Card; preview: boolean }) {
   const [reporting, setReporting] = useState(false);
   const [status, setStatus] = useState<{ error: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
+  const [failedCover, setFailedCover] = useState<string>();
   const physical = item.scope === "CAMPUS_MARKETPLACE";
+  const cover = apiUrl("/listings/" + item.id + "/attachment?inline=true");
   async function act(path: string, body: unknown, success: string) {
     setBusy(true);
     setStatus(undefined);
@@ -28,8 +32,10 @@ export function ListingCard({ item, preview }: { item: Card; preview: boolean })
 
   return (
     <article className="listing-card">
-      <div className={"listing-art theme-" + (physical ? "ochre" : item.subject.length % 3)} aria-hidden="true">
-        <span className={physical ? "listing-object" : "listing-sheet"}><i /><i /><i /></span>
+      <div className={"listing-art theme-" + (physical ? "ochre" : item.subject.length % 3)}>
+        <span aria-hidden="true" className={physical ? "listing-object" : "listing-sheet"}><i /><i /><i /></span>
+        {physical && !preview && failedCover !== cover && <img src={cover} alt={physical ? item.title + ", cover photo" : ""}
+          className="listing-cover" loading="lazy" onError={() => setFailedCover(cover)} />}
       </div>
       <div className="listing-body">
         <div className="listing-meta"><span>{item.subject}</span>{preview && <span className="tag">Preview</span>}</div>
@@ -37,12 +43,13 @@ export function ListingCard({ item, preview }: { item: Card; preview: boolean })
         <p>{item.description}</p>
         <div className="card-actions">
           <strong>{item.priceMinor > 0 ? price(item.priceMinor) : "Free"}</strong>
-          {!preview && (physical
-            ? <button type="button" disabled={busy} onClick={() => void act("/pickup", { listingId: item.id }, "Pickup requested.")}>Request pickup</button>
-            : <a className="button" href={apiUrl("/listings/" + item.id + "/attachment")} target="_blank" rel="noreferrer">Download PDF</a>)}
+          {physical && !preview && <button type="button" disabled={busy} onClick={() => void act("/pickup", { listingId: item.id }, "Pickup requested.")}>Request pickup</button>}
         </div>
         {!preview && <div className="row listing-extra">
-          {physical && <a href={apiUrl("/listings/" + item.id + "/attachment")} target="_blank" rel="noreferrer">View photo</a>}
+          {physical
+            ? <ExpandableMedia listing={item} />
+            : <a className="button" href={apiUrl("/listings/" + item.id + "/attachment")} download>Download PDF</a>}
+          {physical && item.pickupLocation && <details><summary>Pickup location</summary><PickupMap location={item.pickupLocation} placeId={item.pickupPlaceId} /></details>}
           <button type="button" className="text-button" aria-expanded={reporting} onClick={() => setReporting(!reporting)}>Report</button>
         </div>}
         {reporting && <form className="stack" onSubmit={(event) => {

@@ -20,3 +20,7 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+### Google Maps pickup locations
+
+Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in `.env.local` and restart Next.js to enable Google place suggestions. Enable Maps JavaScript API, Places API (New), and Maps Embed API in the key’s Google Cloud project. Restrict the browser key to those APIs and your local and production website origins. For the production build, set the GitHub Actions repository variable with the same name. Existing text addresses continue to open in Google Maps.
