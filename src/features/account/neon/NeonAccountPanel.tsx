@@ -96,7 +96,7 @@ export function NeonAccountPanel() {
       <label>Display name<input name="displayName" defaultValue={member.displayName} required maxLength={80} /></label>
       <button disabled={busy}>Save display name</button>
     </form>
-    <ProfileEditor key={member.id} />
+    <ProfileEditor key={member.id} member={member} />
     {!member.verified && <button disabled={busy} onClick={() => void perform(async () => {
       check(await neonClient.emailOtp.sendVerificationOtp({ email: member.email, type: "email-verification" }));
       setVerificationEmail(member.email);

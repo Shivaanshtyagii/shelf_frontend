@@ -86,7 +86,7 @@ export function AccountPanel() {
         <label>Display name<input name="displayName" required maxLength={80} defaultValue={member.displayName} /></label>
         <button type="submit" disabled={busy}>Save display name</button>
       </form>
-    <ProfileEditor key={member.id} />
+    <ProfileEditor key={member.id} member={member} />
       <div className="row">
         {!member.verified && <button className="secondary" disabled={busy} onClick={() => void send("resend", { email: member.email }, "Check your inbox for the verification link.")}>Resend link</button>}
         <button className="secondary" disabled={busy} onClick={() => void send("logout", undefined, "Signed out.")}>Sign out</button>

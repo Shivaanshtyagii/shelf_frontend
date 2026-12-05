@@ -164,3 +164,4 @@ button.pdf-preview { display: block; padding: 0; background: white; }
 .location-field legend { font-weight: 650; }
 button.danger { background: white; color: #96291e; border-color: #d5aaa6; }
 button.danger:hover:not(:disabled) { background: #fff0ed; }
+.profile-avatar { display: block; border-radius: 50%; object-fit: cover; }

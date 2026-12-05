@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
 import { Feedback } from "@/ui/Feedback";
 import { AcademicFields } from "./AcademicFields";
+import type { Member } from "../model";
+import { ProfilePhotoEditor } from "./ProfilePhotoEditor";
 
 type Profile = {
   collegeCode: string | null;
@@ -19,7 +21,11 @@ type Profile = {
   profileVersion: number;
 };
 
-export function ProfileEditor() {
+export function ProfileEditor({ member }: { member: Member }) {
+  return <><ProfilePhotoEditor member={member} /><ProfileDetailsForm /></>;
+}
+
+function ProfileDetailsForm() {
   const [profile, setProfile] = useState<Profile>();
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
