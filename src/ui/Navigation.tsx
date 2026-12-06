@@ -7,6 +7,7 @@ import { Wordmark } from "./Wordmark";
 const sections = [
   { href: "/", label: "Explore" },
   { href: "/college", label: "Your College" },
+  { href: "/campus-marketplace", label: "Campus Marketplace" },
   { href: "/upload", label: "Upload / Scan" },
   { href: "/my-stuff", label: "My Stuff" },
 ];

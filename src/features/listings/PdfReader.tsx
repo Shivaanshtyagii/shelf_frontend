@@ -65,7 +65,7 @@ export function PdfPages({ src, initialPage = 1, onOpen }: {
       <button type="button" className="secondary" disabled={number === pdf.numPages} onClick={() => setNumber(number + 1)}>Next</button>
     </div>);
   if (onOpen) return <>
-    <button className="note-page" type="button" aria-label="Open full PDF" onClick={() => onOpen(number)}>
+    <button className="note-page" type="button" aria-label="Open PDF viewer" onClick={() => onOpen(number)}>
       {pageCanvas}
     </button>
     <div className="note-pager">{controls}</div>

@@ -77,6 +77,7 @@ export function AccountPanel() {
       <button type="button" disabled={busy} onClick={() => void send("verify", { token }, "Email verified. You can now access protected actions.")}>Verify email</button>
       <Link href="/account">Return to account</Link>
     </> : member && mode !== "reset" ? <>
+      <Link href="/account/dashboard">Back to dashboard</Link>
       <h2>{member.displayName}</h2>
       <p className="muted">{member.email} · {member.verified ? "Email verified" : "Verification pending"}</p>
       <form key={member.displayName} className="stack" onSubmit={(event) => {

@@ -17,12 +17,13 @@ export function PdfPreview({ src, preview, download = src, name = "notes.pdf" }:
   </div>;
 }
 
-export function PhotoGallery({ urls, title }: { urls: string[]; title: string }) {
+export function PhotoGallery({ urls, title, downloads }: { urls: string[]; title: string; downloads?: string[] }) {
   const [page, setPage] = useState(0);
   const index = Math.min(page, urls.length - 1);
   if (index < 0) return null;
   return <div className="stack gallery">
     <a href={urls[index]} target="_blank" rel="noreferrer"><img src={urls[index]} alt={title + ", photo " + (index + 1)} /></a>
+    {downloads?.[index] && <a className="button secondary" href={downloads[index]} download>Download photo</a>}
     {urls.length > 1 && <div className="row">
       <button type="button" className="secondary" disabled={!index} onClick={() => setPage(index - 1)}>Previous</button>
       <span aria-live="polite">{index + 1} of {urls.length}</span>
@@ -57,18 +58,18 @@ function SavedPdf({ documentId, listing, attachment }: { listing: Card; document
   return <PdfPreview src={full} preview={preview ?? undefined} download={attachment} name={listing.title + ".pdf"} />;
 }
 
-export function ListingMedia({ listing }: { listing: Card & { assetId?: string | null } }) {
-  const base = apiUrl("/listings/" + listing.id + "/attachment");
+export function ListingMedia({ listing, published = false }: { listing: Card & { assetId?: string | null }; published?: boolean }) {
+  const base = apiUrl(published ? "/published/" + listing.id + "/file" : "/listings/" + listing.id + "/attachment");
   if (listing.scope !== "CAMPUS_MARKETPLACE") return <SavedPdf key={listing.assetId} documentId={listing.assetId} listing={listing} attachment={base} />;
-  return <PhotoGallery title={listing.title} urls={Array.from({ length: 1 + (listing.extraPhotoCount ?? 0) },
-    (_, index) => base + "?photo=" + index)} />;
+  const urls = Array.from({ length: 1 + (listing.extraPhotoCount ?? 0) }, (_, index) => base + "?photo=" + index);
+  return <PhotoGallery title={listing.title} urls={urls} downloads={published ? urls.map(url => url + "&download=true") : undefined} />;
 }
 
 
-export function ExpandableMedia({ listing }: { listing: Card & { assetId?: string | null } }) {
+export function ExpandableMedia({ listing, published = false }: { listing: Card & { assetId?: string | null }; published?: boolean }) {
   const [open, setOpen] = useState(false);
   return <details onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{listing.scope === "CAMPUS_MARKETPLACE" ? "View product photos" : "View PDF"}</summary>
-    {open && <ListingMedia listing={listing} />}
+    {open && <ListingMedia listing={listing} published={published} />}
   </details>;
 }

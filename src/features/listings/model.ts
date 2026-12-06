@@ -1,6 +1,14 @@
 export type Scope = "EXPLORE" | "CAMPUS_MATERIALS" | "CAMPUS_MARKETPLACE";
 export type ListingStatus = "DRAFT" | "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+export const materialTypes = {
+  NOTES: "Study notes", PYQ: "Previous year questions (PYQs)", LAB_MANUAL: "Lab manuals",
+  CHEATSHEET: "Cheatsheets", HANDWRITTEN: "Handwritten notes", MID_SEM: "Mid-sem papers", END_SEM: "End-sem papers",
+} as const;
+
 export type Card = {
+  ownerId?: string;
+  semester?: number | null; itemCondition?: "NEW" | "LIKE_NEW" | "GOOD" | "FAIR" | null;
+  materialType?: keyof typeof materialTypes | null;
   id: string; scope: Scope; title: string; description: string; subject: string; priceMinor: number;
   pickupPlaceId?: string | null; pickupLocation?: string | null; extraPhotoCount?: number;
   publishedAt: string | null;

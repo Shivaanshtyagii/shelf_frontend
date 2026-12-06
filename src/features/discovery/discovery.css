@@ -46,3 +46,29 @@ button.note-page, button.note-page:hover:not(:disabled) {
 .note-description { max-height: 4.5em; overflow-y: auto; white-space: pre-line; overflow-wrap: anywhere; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .note-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
 .note-actions > * { min-height: 2.4rem; font-size: .87rem; }
+
+#academic-resources { scroll-margin-top: 1rem; }
+.explore-search { position: relative; display: block; min-width: 0; }
+.explore-search input { width: 100%; padding-inline-end: 2.6rem; }
+.explore-search kbd, .search-example { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.explore-search kbd {
+  right: .65rem; padding: 0 .38rem; border: 1px solid #a3c1b5; border-radius: .3rem;
+  color: #224b3e; background: #f7f5ee; font-size: .8rem; font-weight: 600;
+}
+.search-example {
+  left: .75rem; right: 2.6rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: #52645c; font-weight: 400; animation: search-example-fade 3.5s both;
+}
+.explore-search:has(.search-example) input::placeholder { color: transparent; }
+@keyframes search-example-fade {
+  0%, 100% { opacity: 0; }
+  7%, 93% { opacity: 1; }
+}
+@media (max-width: 47.999rem), (pointer: coarse) {
+  .explore-search kbd { display: none; }
+  .explore-search input { padding-inline-end: .75rem; }
+  .search-example { right: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-example { animation: none; }
+}

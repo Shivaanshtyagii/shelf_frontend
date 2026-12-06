@@ -10,14 +10,14 @@ import { ExpandableMedia } from "@/features/listings/ListingMedia";
 import { NoteCard } from "./NoteCard";
 import { Feedback } from "@/ui/Feedback";
 
-export function ListingCard({ item, preview }: { item: Card; preview: boolean }) {
+export function ListingCard({ item, preview, owned }: { item: Card; preview: boolean; owned: boolean }) {
   const [reporting, setReporting] = useState(false);
   const [status, setStatus] = useState<{ error: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
   const [failedCover, setFailedCover] = useState<string>();
   const physical = item.scope === "CAMPUS_MARKETPLACE";
-  const cover = apiUrl("/listings/" + item.id + "/attachment?inline=true");
-  if (!physical && !preview) return <NoteCard item={item} />;
+  const cover = apiUrl("/published/" + item.id + "/file");
+  if (!physical && !preview) return <NoteCard item={item} owned={owned} />;
   async function act(path: string, body: unknown, success: string) {
     setBusy(true);
     setStatus(undefined);
@@ -48,7 +48,7 @@ export function ListingCard({ item, preview }: { item: Card; preview: boolean })
           {!preview && <button type="button" disabled={busy} onClick={() => void act("/pickup", { listingId: item.id }, "Pickup requested.")}>Request pickup</button>}
         </div>
         {!preview && <div className="row listing-extra">
-          <ExpandableMedia listing={item} />
+          <ExpandableMedia listing={item} published />
           {physical && item.pickupLocation && <details><summary>Pickup location</summary><PickupMap location={item.pickupLocation} placeId={item.pickupPlaceId} /></details>}
           <button type="button" className="text-button" aria-expanded={reporting} onClick={() => setReporting(!reporting)}>Report</button>
         </div>}

@@ -83,6 +83,7 @@ export function NeonAccountPanel() {
 
   if (loading) return <Feedback>Loading your account…</Feedback>;
   if (member && mode === "login" && !verificationEmail) return <section className="panel stack">
+    <Link href="/account/dashboard">Back to dashboard</Link>
     <h2>{member.displayName}</h2>
     <p>{member.email} · {member.verified ? "Email verified" : "Verification pending"}</p>
     <form className="stack" onSubmit={(event) => {

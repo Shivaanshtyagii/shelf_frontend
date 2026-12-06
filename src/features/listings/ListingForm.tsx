@@ -1,9 +1,10 @@
 "use client";
 
+import { CollegeVerificationControl, useCollegeVerification } from "@/features/account/CollegeVerification";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
-import { scopeLabels, type Listing, type Scope } from "./model";
+import { materialTypes, scopeLabels, type Listing, type Scope } from "./model";
 import { Feedback } from "@/ui/Feedback";
 import { ListingMedia, SelectedMedia } from "./ListingMedia";
 import { PickupLocation } from "./PickupLocation";
@@ -19,6 +20,8 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
   const [progress, setProgress] = useState("");
   const [notice, setNotice] = useState<{ text: string; error: boolean }>();
   const uploaded = useRef(new WeakMap<File, string>());
+  const verification = useCollegeVerification();
+  const campusLocked = verification.state?.status !== "VERIFIED";
   const physical = scope === "CAMPUS_MARKETPLACE";
   const existing = !removed && listing?.assetId && (listing.scope === "CAMPUS_MARKETPLACE") === physical;
   const busy = Boolean(progress);
@@ -47,7 +50,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || (scope !== "EXPLORE" && campusLocked)) return;
     const publish = ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "publish";
     const values = new FormData(event.currentTarget);
     setProgress("Saving…");
@@ -66,7 +69,8 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       }
       const next = await api<Listing>(listing ? "/listings/" + listing.id : "/listings", {
         method: listing ? "PUT" : "POST",
-        body: { scope, title: values.get("title"), subject: physical ? undefined : values.get("subject"),
+        body: { scope, semester: values.get("semester") ? Number(values.get("semester")) : null,
+          itemCondition: values.get("itemCondition") || null, materialType: physical ? null : values.get("materialType"), title: values.get("title"), subject: physical ? undefined : values.get("subject"),
           description: values.get("description"), priceMinor: Math.round(Number(values.get("price")) * 100),
           pickupLocation: physical ? location.address : null, pickupPlaceId: physical ? location.placeId : null, assetId: ids[0] ?? (existing ? listing?.assetId : null),
           extraPhotoIds: ids.length ? ids.slice(1) : undefined, revision: listing?.revision ?? 0, publish },
@@ -84,13 +88,34 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     <p>{listing.status === "APPROVED" ? "Listing published." : "This listing is closed for editing."}</p>
     <Link href="/my-stuff">Go to My Stuff</Link></div>;
   return <form className="stack narrow" onSubmit={save}>
-    <label>Where to list<select disabled={busy} value={scope} onChange={event => {
-      const next = event.target.value as Scope;
-      if (physical !== (next === "CAMPUS_MARKETPLACE")) setFiles([]);
-      setScope(next);
-    }}>{Object.entries(scopeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+    <fieldset disabled={busy} className="destinations"><legend>Where to list</legend>
+      {Object.entries(scopeLabels).map(([key, name]) => {
+        const destination = key as Scope;
+        const locked = destination !== "EXPLORE" && campusLocked;
+        return <div key={key} className={scope === key ? "selected" : ""}>
+          {locked && verification.state?.code ? <CollegeVerificationControl state={verification.state} label={name + " · 🔒 Verify college"} /> :
+            locked && verification.state ? <Link href="/account">🔒 {name} · Set college</Link> :
+            <button type="button" aria-pressed={scope === key} disabled={locked} onClick={() => {
+              if (physical !== (destination === "CAMPUS_MARKETPLACE")) setFiles([]);
+              setScope(destination);
+            }}>{destination === "EXPLORE" ? "🌐 Explore (Public) · Open to all" : (destination === "CAMPUS_MATERIALS" ? "📚 " : "🏪 ") + name}</button>}
+        </div>;
+      })}
+    </fieldset>
+    {verification.error && <Feedback error>{verification.error}</Feedback>}
+    {verification.state && campusLocked && <div className="row"><span>Verify your college to publish campus listings.</span>
+      <CollegeVerificationControl state={verification.state} label="Verify now" /></div>}
     <label>{physical ? "Product name" : "Title"}<input name="title" required maxLength={120} disabled={busy} defaultValue={original?.title} /></label>
+    {!physical && <label>Material type<select name="materialType" required disabled={busy} defaultValue={original?.materialType ?? ""}>
+      <option value="" disabled>Choose a material type</option>
+      {Object.entries(materialTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+    </select></label>}
     {!physical && <label>Subject<input name="subject" required disabled={busy} maxLength={80} defaultValue={original?.subject} /></label>}
+    {scope === "CAMPUS_MATERIALS" && <label>Semester (optional)<input type="number" min="1" max="99" name="semester" defaultValue={original?.semester ?? ""} /></label>}
+    {physical && <label>Item condition<select name="itemCondition" defaultValue={original?.itemCondition ?? ""}>
+      <option value="">Select condition (optional)</option><option value="NEW">New</option>
+      <option value="LIKE_NEW">Like new</option><option value="GOOD">Good</option><option value="FAIR">Fair</option>
+    </select></label>}
     <label>Price in ₹ (optional)<input name="price" type="number" min="0" max="100000" step="0.01" disabled={busy}
       defaultValue={original?.priceMinor ? original.priceMinor / 100 : ""} /><small>Set a price if you want to sell.</small></label>
     {physical && <PickupLocation value={location} onChange={setLocation} disabled={busy} />}
@@ -102,8 +127,8 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     {(files.length > 0 || existing) && <button type="button" disabled={busy} className="secondary"
       onClick={() => { setFiles([]); setRemoved(true); }}>Remove attachment</button>}
     {!storageEnabled && <p className="muted">Cloud uploads are unavailable. You can save the listing details as a draft.</p>}
-    <div className="row"><button className="secondary" disabled={busy} type="submit" value="draft">Save draft</button>
-      <button disabled={busy} type="submit" value="publish">Create listing</button></div>
+    <div className="row"><button className="secondary" disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="draft">Save draft</button>
+      <button disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="publish">Create listing</button></div>
     {progress && <Feedback>{progress}</Feedback>}
     {notice && <Feedback error={notice.error}>{notice.text} {listing && <Link href="/my-stuff">My Stuff</Link>}</Feedback>}
   </form>;

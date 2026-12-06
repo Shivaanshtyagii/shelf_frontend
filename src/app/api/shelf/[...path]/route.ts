@@ -18,7 +18,7 @@ async function forward(request: Request, { params }: RouteContext<"/api/shelf/[.
   const { path } = await params;
   if (path.some((segment) => !/^[\w-]+$/.test(segment))) return problem(404, "Unknown Shelf route.");
   const resource = path.join("/");
-  const guestRead = read && (publicReads.has(resource) || /^explore\/[\w-]+\/preview$/.test(resource) || /^institutions\/[\w-]+\/courses$/.test(resource));
+  const guestRead = read && (publicReads.has(resource) || /^published\/[\w-]+\/file$/.test(resource) || /^explore\/[\w-]+\/preview$/.test(resource) || /^institutions\/[\w-]+\/courses$/.test(resource));
   const headers = new Headers();
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
@@ -33,10 +33,11 @@ async function forward(request: Request, { params }: RouteContext<"/api/shelf/[.
       if (response.status >= 500) return problem(503, "Sign-in is temporarily unavailable.");
       const data = response.ok ? await response.json() : null;
       if (typeof data?.token !== "string" || !data.token) {
-        return problem(401, "Sign in to continue.");
+        if (!(read && resource === "campus" && (response.ok || response.status === 401))) return problem(401, "Sign in to continue.");
+      } else {
+        sessionCookies = response.headers.getSetCookie();
+        headers.set("Authorization", "Bearer " + data.token);
       }
-      sessionCookies = response.headers.getSetCookie();
-      headers.set("Authorization", "Bearer " + data.token);
     }
     const upstream = await fetch(new URL("/api/" + resource + new URL(request.url).search, backend), {
       method: request.method,
@@ -52,7 +53,7 @@ async function forward(request: Request, { params }: RouteContext<"/api/shelf/[.
     }
     const responseHeaders = new Headers({ "Cache-Control": "no-store" });
     for (const cookie of sessionCookies) responseHeaders.append("Set-Cookie", cookie);
-    for (const name of ["content-type", "location"]) {
+    for (const name of ["content-type", "content-disposition", "location"]) {
       const value = upstream.headers.get(name);
       if (value) responseHeaders.set(name, value);
     }

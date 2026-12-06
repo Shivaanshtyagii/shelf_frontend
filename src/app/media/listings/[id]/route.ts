@@ -4,12 +4,17 @@ export async function GET(request: Request, { params }: RouteContext<"/media/lis
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response(null, { status: 404 });
   const preview = new URL(request.url).searchParams.get("preview");
-  const attachment = apiUrl(preview === "explore" || preview === "campus"
-    ? "/" + preview + "/" + id + "/preview"
-    : "/listings/" + id + "/attachment");
-  const auth = await fetch(new URL(attachment, process.env.SHELF_WEB_ORIGIN ?? "http://localhost:3000"), {
+  const published = preview === "explore" || preview === "campus" || preview === "full";
+  const publishedFile = "/published/" + id + "/file";
+  const resolveFile = (path: string) => fetch(new URL(apiUrl(path), process.env.SHELF_WEB_ORIGIN ?? "http://localhost:3000"), {
     headers: { cookie: request.headers.get("cookie") ?? "" }, redirect: "manual", cache: "no-store", signal: request.signal,
   });
+  let auth = await resolveFile(published ? publishedFile + "?preview=" + (preview !== "full")
+    : "/listings/" + id + "/attachment?inline=true");
+  if (preview === "reader" && [401, 403, 404].includes(auth.status)) {
+    await auth.body?.cancel();
+    auth = await resolveFile(publishedFile + "?preview=true");
+  }
   if (auth.status !== 302) return new Response(null, { status: auth.status >= 400 ? auth.status : 502 });
   const location = new URL(auth.headers.get("location") ?? "", "https://invalid.invalid");
   if (location.protocol !== "https:" || !location.hostname.endsWith(".r2.cloudflarestorage.com")) {

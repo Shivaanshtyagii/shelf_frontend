@@ -1,42 +1,23 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { CollegeVerificationControl, refreshCollegeVerification, useCollegeVerification } from "../CollegeVerification";
+import { useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
 import { Feedback } from "@/ui/Feedback";
 import { AcademicFields } from "./AcademicFields";
-import type { Member } from "../model";
+import { usePersonalProfile } from "./usePersonalProfile";
+import type { Member, Profile } from "../model";
 import { ProfilePhotoEditor } from "./ProfilePhotoEditor";
-
-type Profile = {
-  collegeCode: string | null;
-  fullName: string | null;
-  contactEmail: string | null;
-  mobileNumber: string | null;
-  collegeName: string | null;
-  course: string | null;
-  specialisation: string | null;
-  semester: number | null;
-  studyYear: number | null;
-  about: string | null;
-  profileVersion: number;
-};
 
 export function ProfileEditor({ member }: { member: Member }) {
   return <><ProfilePhotoEditor member={member} /><ProfileDetailsForm /></>;
 }
 
 function ProfileDetailsForm() {
-  const [profile, setProfile] = useState<Profile>();
+  const { state, error: verificationError } = useCollegeVerification();
+  const { profile, setProfile, error } = usePersonalProfile();
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
-
-  useEffect(() => {
-    const abort = new AbortController();
-    api<Profile>("/account/profile", { signal: abort.signal }).then(setProfile).catch(error => {
-      if (!abort.signal.aborted) setNotice({ text: message(error), error: true });
-    });
-    return () => abort.abort();
-  }, []);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,6 +38,7 @@ function ProfileDetailsForm() {
         },
       });
       setProfile(updated);
+      refreshCollegeVerification();
       setNotice({ text: "Profile saved." });
     } catch (error) {
       setNotice({ text: message(error), error: true });
@@ -65,8 +47,11 @@ function ProfileDetailsForm() {
     }
   }
 
-  if (!profile) return <Feedback error={notice?.error}>{notice?.text ?? "Loading profile…"}</Feedback>;
-  return <form key={profile.profileVersion} onSubmit={save} className="stack">
+  if (!profile) return <Feedback error={Boolean(error)}>{error ?? "Loading profile…"}</Feedback>;
+  return <>
+    {verificationError && <Feedback error>{verificationError}</Feedback>}
+    <CollegeVerificationControl state={state} reset />
+    <form key={profile.profileVersion} onSubmit={save} className="stack">
     <p className="muted">All fields below are optional and private. Clear a field and save to remove it.</p>
     <fieldset className="stack" disabled={saving}>
       <legend>Personal info</legend>
@@ -77,12 +62,12 @@ function ProfileDetailsForm() {
     </fieldset>
     <fieldset className="stack" disabled={saving}>
       <legend>College info</legend>
-      <AcademicFields profile={profile} />
+      <AcademicFields profile={profile} locked={state?.status === "VERIFIED"} />
       <label>Semester<input name="semester" type="number" min={1} max={99} defaultValue={profile.semester ?? ""} /></label>
       <label>Current year of study<input name="studyYear" type="number" min={1} max={99} defaultValue={profile.studyYear ?? ""} /></label>
     </fieldset>
     <label>About yourself<textarea name="about" rows={4} maxLength={2000} disabled={saving} defaultValue={profile.about ?? ""} /></label>
     <button disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
     {notice && <Feedback error={notice.error}>{notice.text}</Feedback>}
-  </form>;
+  </form></>;
 }
