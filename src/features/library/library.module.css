@@ -1,0 +1,19 @@
+.page { --accent: #1e4337; display: grid; gap: 1.25rem; color: var(--ink); }
+.page > a { justify-self: start; }
+.filters, .card, .empty { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; background: #f8faf9; }
+.filters label { flex: 1 1 15rem; }
+.pills { display: flex; flex-wrap: wrap; gap: .45rem; }
+.pills :is(a, button) { display: inline-flex; align-items: center; background: white; color: var(--accent); border: 1px solid var(--line); padding: .45rem .9rem; border-radius: 2rem; font-weight: 600; text-decoration: none; }
+.pills :is(a, button):hover:not([aria-current], [aria-pressed="true"], :disabled) { background: var(--soft); }
+.pills [aria-current], .pills [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: white; }
+.pills :is(a, button):is([aria-current], [aria-pressed="true"]):hover { background: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; background: white; overflow-wrap: anywhere; }
+.card h2, .empty h2 { font-size: 1.25rem; }
+.card summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.snippet { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.status, .category { padding: .2rem .65rem; border-radius: 1rem; font-size: .85rem; background: #f0f2f1; }
+.category { background: #f8faf9; border: 1px solid var(--line); }
+.empty { display: grid; gap: .7rem; justify-items: start; background: #f8faf9; }
+@media (max-width: 44rem) { .grid { grid-template-columns: minmax(0, 1fr); } }

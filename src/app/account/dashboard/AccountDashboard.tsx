@@ -1,17 +1,18 @@
 "use client";
 
-import { CollegeVerificationControl, useCollegeVerification } from "./CollegeVerification";
+import { CollegeVerificationControl, useCollegeVerification } from "@/features/account/CollegeVerification";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, message } from "@/lib/api";
+import { MyStuff } from "@/features/library/MyStuff";
 import { Feedback } from "@/ui/Feedback";
-import type { Member } from "./model";
-import { neonAuthEnabled } from "./neon/config";
-import { DashboardPortrait } from "./profile/DashboardPortrait";
-import { usePersonalProfile } from "./profile/usePersonalProfile";
-import { currentMember } from "./session";
-import styles from "./dashboard.module.css";
+import type { Member } from "@/features/account/model";
+import { neonAuthEnabled } from "@/features/account/neon/config";
+import { DashboardPortrait } from "@/features/account/profile/DashboardPortrait";
+import { usePersonalProfile } from "@/features/account/profile/usePersonalProfile";
+import { currentMember } from "@/features/account/session";
+import styles from "@/features/account/dashboard.module.css";
 
 export function AccountDashboard() {
   const router = useRouter();
@@ -43,7 +44,7 @@ function MemberDashboard({ member }: { member: Member }) {
     setSigningOut(true);
     try {
       if (neonAuthEnabled) {
-        const { neonClient } = await import("./neon/client");
+        const { neonClient } = await import("@/features/account/neon/client");
         const result = await neonClient.signOut();
         if (result.error) throw new Error(result.error.message || "Sign-out failed.");
       } else await api("/auth/logout", { method: "POST" });
@@ -68,30 +69,35 @@ function MemberDashboard({ member }: { member: Member }) {
         </div>
         <Link className="button" href="/account">Edit profile</Link>
       </section>
-      {profile ? <div className={styles.grid}>
+      <div className={styles.grid}>
+        {profile ? (
+          <div className={styles.column}>
+            <section className={styles.card}><h2>About me</h2><p>{profile.about || "You haven’t added a bio yet."}</p></section>
+            <section className={styles.card}><h2>Academic progress</h2>
+              <dl>
+                <Detail label="Degree" value={profile.course} />
+                <Detail label="Institution" value={profile.collegeName} />
+                <Detail label="Specialization" value={profile.specialisation} />
+                <Detail label="Year / semester" value={[
+                  profile.studyYear && `Year ${profile.studyYear}`,
+                  profile.semester && `Semester ${profile.semester}`
+                ].filter(Boolean).join(" · ")} />
+              </dl>
+            </section>
+          </div>
+        ) : <Feedback error={Boolean(error)}>{error ?? "Loading profile…"}</Feedback>}
         <div className={styles.column}>
-          <section className={styles.card}><h2>About me</h2><p>{profile.about || "You haven’t added a bio yet."}</p></section>
-          <section className={styles.card}><h2>Academic progress</h2>
+          {profile && <section className={styles.privateCard}>
+            <div className={styles.sectionTitle}><h2>Contact information</h2><span className={styles.badge}>Private</span></div>
             <dl>
-              <Detail label="Degree" value={profile.course} />
-              <Detail label="Institution" value={profile.collegeName} />
-              <Detail label="Specialization" value={profile.specialisation} />
-              <Detail label="Year / semester" value={[
-                profile.studyYear && `Year ${profile.studyYear}`,
-                profile.semester && `Semester ${profile.semester}`
-              ].filter(Boolean).join(" · ")} />
+              <Detail label="Full name" value={profile.fullName} copy />
+              <Detail label="Contact email" value={profile.contactEmail} copy />
+              <Detail label="Phone number" value={profile.mobileNumber} copy />
             </dl>
-          </section>
+          </section>}
+          <MyStuff className={styles.card} />
         </div>
-        <section className={styles.privateCard}>
-          <div className={styles.sectionTitle}><h2>Contact information</h2><span className={styles.badge}>Private</span></div>
-          <dl>
-            <Detail label="Full name" value={profile.fullName} copy />
-            <Detail label="Contact email" value={profile.contactEmail} copy />
-            <Detail label="Phone number" value={profile.mobileNumber} copy />
-          </dl>
-        </section>
-      </div> : <Feedback error={Boolean(error)}>{error ?? "Loading profile…"}</Feedback>}
+      </div>
       <div className="row">
         <button className="secondary" disabled={signingOut} onClick={signOut}>Sign out</button>
         {member.role === "MODERATOR" && <Link href="/moderation">Moderation</Link>}

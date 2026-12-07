@@ -1,4 +1,4 @@
-import { AccountDashboard } from "@/features/account/AccountDashboard";
+import { AccountDashboard } from "./AccountDashboard";
 
 export const metadata = { title: "Account dashboard" };
 

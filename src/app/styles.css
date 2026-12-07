@@ -10,7 +10,11 @@
   --radius: 0.9rem;
 }
 .account-page { width: min(100%, 36rem); margin-inline: auto; }
-.profile-link { margin-left: auto; display: inline-flex; border-radius: 50%; }
+.account-menu { margin-left: auto; position: relative; }
+.account-links { position: absolute; top: 100%; right: 0; z-index: 5; min-width: 10rem; padding: .4rem; background: white; border: 1px solid var(--line); border-radius: .65rem; box-shadow: 0 .4rem 1rem #17272718; }
+.account-links a { display: block; padding: .5rem; }
+.profile-link::-webkit-details-marker { display: none; }
+.profile-link { cursor: pointer; display: inline-flex; border-radius: 50%; }
 
 *, *::before, *::after { box-sizing: border-box; }
 body {

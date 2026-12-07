@@ -18,12 +18,12 @@
 .name, .sectionTitle { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
 .badge { border-radius: 2rem; padding: .15rem .65rem; background: var(--soft); color: var(--accent-hover); font-weight: 650; font-size: .8rem; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.2rem; }
-.column { display: grid; gap: 1.2rem; }
+.column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
 .card, .privateCard { background: white; border: 1px solid #bdcec7; border-radius: var(--radius); padding: 1.25rem; }
 .privateCard { background: #f4f8f7; border-style: dashed; }
 .sectionTitle { justify-content: space-between; }
 .grid h2 { font-size: 1.3rem; }
-.card p { margin-top: 1rem; white-space: pre-line; }
+.card > p { margin-top: 1rem; white-space: pre-line; }
 .grid dl { margin: .75rem 0 0; }
 .detail { display: grid; grid-template-columns: minmax(6rem, 35%) 1fr; gap: .5rem; padding-block: .75rem; }
 .detail + .detail { border-top: 1px solid var(--line); }

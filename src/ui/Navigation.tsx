@@ -9,7 +9,6 @@ const sections = [
   { href: "/college", label: "Your College" },
   { href: "/campus-marketplace", label: "Campus Marketplace" },
   { href: "/upload", label: "Upload / Scan" },
-  { href: "/my-stuff", label: "My Stuff" },
 ];
 
 export function Navigation({ account }: { account: React.ReactNode }) {

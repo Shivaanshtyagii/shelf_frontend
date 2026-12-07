@@ -24,6 +24,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
   const campusLocked = verification.state?.status !== "VERIFIED";
   const physical = scope === "CAMPUS_MARKETPLACE";
   const existing = !removed && listing?.assetId && (listing.scope === "CAMPUS_MARKETPLACE") === physical;
+  const editingPublished = original?.status === "APPROVED";
   const busy = Boolean(progress);
 
   async function select(selection: File[]) {
@@ -51,7 +52,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || (scope !== "EXPLORE" && campusLocked)) return;
-    const publish = ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "publish";
+    const publish = editingPublished || ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "publish";
     const values = new FormData(event.currentTarget);
     setProgress("Saving…");
     setNotice(undefined);
@@ -78,17 +79,17 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       setListing(next);
       setFiles([]);
       setRemoved(false);
-      setNotice({ text: publish ? "Listing published." : "Draft saved.", error: false });
+      setNotice({ text: editingPublished ? "Changes saved." : publish ? "Listing published." : "Draft saved.", error: false });
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : message(error), error: true });
     } finally { setProgress(""); }
   }
 
-  if (listing && !["DRAFT", "REJECTED"].includes(listing.status)) return <div className="stack">
+  if (listing && !editingPublished && !["DRAFT", "REJECTED"].includes(listing.status)) return <div className="stack">
     <p>{listing.status === "APPROVED" ? "Listing published." : "This listing is closed for editing."}</p>
     <Link href="/my-stuff">Go to My Stuff</Link></div>;
   return <form className="stack narrow" onSubmit={save}>
-    <fieldset disabled={busy} className="destinations"><legend>Where to list</legend>
+    <fieldset disabled={busy || editingPublished} className="destinations"><legend>Where to list</legend>
       {Object.entries(scopeLabels).map(([key, name]) => {
         const destination = key as Scope;
         const locked = destination !== "EXPLORE" && campusLocked;
@@ -127,9 +128,9 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     {(files.length > 0 || existing) && <button type="button" disabled={busy} className="secondary"
       onClick={() => { setFiles([]); setRemoved(true); }}>Remove attachment</button>}
     {!storageEnabled && <p className="muted">Cloud uploads are unavailable. You can save the listing details as a draft.</p>}
-    <div className="row"><button className="secondary" disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="draft">Save draft</button>
-      <button disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="publish">Create listing</button></div>
+    <div className="row">{!editingPublished && <button className="secondary" disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="draft">Save draft</button>}
+      <button disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="publish">{editingPublished ? "Save changes" : "Create listing"}</button></div>
     {progress && <Feedback>{progress}</Feedback>}
-    {notice && <Feedback error={notice.error}>{notice.text} {listing && <Link href="/my-stuff">My Stuff</Link>}</Feedback>}
+    {notice && <Feedback error={notice.error}>{notice.text} {listing && <Link href={listing.status === "DRAFT" ? "/my-stuff?tab=drafts" : "/my-stuff"}>My Stuff</Link>}</Feedback>}
   </form>;
 }
