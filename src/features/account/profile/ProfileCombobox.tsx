@@ -7,17 +7,18 @@ type Props = {
   name: string;
   value: string;
   maxLength: number;
+  disabled?: boolean;
   choices: Choice[];
   onChange: (value: string) => void;
   onSelect: (choice: Choice) => void;
 };
 
-export function ProfileCombobox({ label, name, value, maxLength, choices, onChange, onSelect }: Props) {
+export function ProfileCombobox({ label, name, value, maxLength, disabled, choices, onChange, onSelect }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(-1);
   const list = useRef<HTMLUListElement>(null);
-  const visible = open && choices.length > 0;
+  const visible = !disabled && open && choices.length > 0;
   const active = visible && highlight < choices.length ? highlight : -1;
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export function ProfileCombobox({ label, name, value, maxLength, choices, onChan
 
   return <div className="profile-combobox">
     <label htmlFor={id}>{label}</label>
-    <input id={id} name={name} value={value} maxLength={maxLength} role="combobox"
+    <input id={id} name={name} value={value} maxLength={maxLength} disabled={disabled} role="combobox"
       autoComplete="off" aria-autocomplete="list" aria-controls={id + "-list"} aria-expanded={visible}
       aria-activedescendant={active >= 0 ? id + "-" + active : undefined}
       onFocus={() => setOpen(true)} onClick={() => setOpen(true)}

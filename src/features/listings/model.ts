@@ -7,6 +7,7 @@ export const materialTypes = {
 
 export type Card = {
   ownerId?: string;
+  branch?: string | null;
   semester?: number | null; itemCondition?: "NEW" | "LIKE_NEW" | "GOOD" | "FAIR" | null;
   materialType?: keyof typeof materialTypes | null;
   id: string; scope: Scope; title: string; description: string; subject: string; priceMinor: number;

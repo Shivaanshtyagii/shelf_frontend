@@ -7,12 +7,14 @@ import { api, message } from "@/lib/api";
 import { materialTypes, scopeLabels, type Listing, type Scope } from "./model";
 import { Feedback } from "@/ui/Feedback";
 import { ListingMedia, SelectedMedia } from "./ListingMedia";
+import { ListingBranchField } from "./ListingBranchField";
 import { PickupLocation } from "./PickupLocation";
 import { makePdf } from "./pdf";
 import { uploadFile } from "./upload-file";
 
 export function ListingForm({ storageEnabled, original }: { storageEnabled: boolean; original?: Listing }) {
   const [scope, setScope] = useState<Scope>(original?.scope ?? "EXPLORE");
+  const [branch, setBranch] = useState(original?.branch ?? "");
   const [listing, setListing] = useState(original);
   const [files, setFiles] = useState<File[]>([]);
   const [removed, setRemoved] = useState(false);
@@ -70,7 +72,8 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       }
       const next = await api<Listing>(listing ? "/listings/" + listing.id : "/listings", {
         method: listing ? "PUT" : "POST",
-        body: { scope, semester: values.get("semester") ? Number(values.get("semester")) : null,
+        body: { scope, branch: scope === "CAMPUS_MATERIALS" ? branch.trim() : undefined,
+          semester: values.get("semester") ? Number(values.get("semester")) : null,
           itemCondition: values.get("itemCondition") || null, materialType: physical ? null : values.get("materialType"), title: values.get("title"), subject: physical ? undefined : values.get("subject"),
           description: values.get("description"), priceMinor: Math.round(Number(values.get("price")) * 100),
           pickupLocation: physical ? location.address : null, pickupPlaceId: physical ? location.placeId : null, assetId: ids[0] ?? (existing ? listing?.assetId : null),
@@ -112,6 +115,8 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       {Object.entries(materialTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>}
     {!physical && <label>Subject<input name="subject" required disabled={busy} maxLength={80} defaultValue={original?.subject} /></label>}
+    {scope === "CAMPUS_MATERIALS" && <ListingBranchField collegeCode={campusLocked ? null : verification.state?.code}
+      value={branch} onChange={setBranch} disabled={busy || campusLocked} />}
     {scope === "CAMPUS_MATERIALS" && <label>Semester (optional)<input type="number" min="1" max="99" name="semester" defaultValue={original?.semester ?? ""} /></label>}
     {physical && <label>Item condition<select name="itemCondition" defaultValue={original?.itemCondition ?? ""}>
       <option value="">Select condition (optional)</option><option value="NEW">New</option>
