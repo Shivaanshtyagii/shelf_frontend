@@ -173,3 +173,8 @@ button.danger:hover:not(:disabled) { background: #fff0ed; }
 .destinations .selected { border-color: var(--accent); background: var(--soft); }
 .verification-dialog { width: min(30rem, calc(100% - 2rem)); margin: auto; }
 .verification-dialog::backdrop { background: #142d2677; }
+
+.material-pricing { display: flex; gap: 1.25rem; margin: 0; padding: 0; border: 0; }
+.material-pricing legend { font-weight: 600; margin-bottom: .3rem; }
+.material-pricing label { display: flex; align-items: center; gap: .45rem; min-height: 2.65rem; cursor: pointer; }
+.material-pricing input { width: 1.1rem; height: 1.1rem; min-height: 0; accent-color: var(--accent); }

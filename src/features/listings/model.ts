@@ -17,7 +17,7 @@ export type Card = {
 export type Listing = Card & {
   ownerId: string; institutionId: string | null; assetId: string | null; status: ListingStatus; revision: number;
 };
-export type ListingPage = { items: Card[]; page: number; hasNext: boolean };
+export type ListingPage = { items: Card[]; page: number; hasNext: boolean; filters?: { branches: string[]; semesters: number[] } | null };
 
 export const scopeLabels: Record<Scope, string> = {
   EXPLORE: "Explore", CAMPUS_MATERIALS: "Campus Materials", CAMPUS_MARKETPLACE: "Campus Marketplace",

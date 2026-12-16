@@ -13,11 +13,12 @@ import { ExploreHero, type QuickFilter } from "./ExploreHero";
 import { ExploreSearch } from "./ExploreSearch";
 import "./discovery.css";
 
-type Query = { q: string; subject: string; sort: string; materialType: string; page: number };
+type Query = { q: string; subject: string; sort: string; materialType: string; branch: string; semester: string; page: number };
 
 export function Discovery({ scope }: { scope: Scope }) {
   const national = scope === "EXPLORE";
-  const [query, setQuery] = useState<Query>({ q: "", subject: "", materialType: "", sort: national ? "RELEVANCE" : "NEWEST", page: 0 });
+  const campusMaterials = scope === "CAMPUS_MATERIALS";
+  const [query, setQuery] = useState<Query>({ q: "", subject: "", materialType: "", branch: "", semester: "", sort: national ? "RELEVANCE" : "NEWEST", page: 0 });
   const [search, setSearch] = useState("");
   const [quickFilter, setQuickFilter] = useState<QuickFilter>();
   const resources = useRef<HTMLElement>(null);
@@ -41,6 +42,8 @@ export function Discovery({ scope }: { scope: Scope }) {
   useEffect(() => {
     const abort = new AbortController();
     const parameters = new URLSearchParams({ q: query.q, subject: query.subject, sort: query.sort, page: String(query.page) });
+    if (query.branch) parameters.set("branch", query.branch);
+    if (query.semester) parameters.set("semester", query.semester);
     if (query.materialType) parameters.set("materialType", query.materialType);
     if (!national) parameters.set("scope", scope);
     api<ListingPage>((national ? "/explore?" : "/campus?") + parameters, { signal: abort.signal })
@@ -54,6 +57,10 @@ export function Discovery({ scope }: { scope: Scope }) {
     setLoading(true);
     setError(undefined);
     setQuery(next);
+  }
+
+  function filterMaterials(filters: Partial<Pick<Query, "branch" | "semester" | "materialType" | "sort">>) {
+    update({ ...query, ...filters, page: 0 });
   }
 
   function toggleFilter(filter: QuickFilter) {
@@ -72,12 +79,31 @@ export function Discovery({ scope }: { scope: Scope }) {
 
   if (!national && error?.status === 409) return <CampusCollegePicker onSaved={() => update({ ...query, page: 0 })} />;
 
+  const sortField = <label>Sort <select name="sort" defaultValue={query.sort} onChange={campusMaterials ? event => filterMaterials({ sort: event.target.value }) : undefined}>
+    <option value="RELEVANCE">Relevance</option><option value="NEWEST">Newest</option>
+    {!national && <><option value="PRICE_LOW">Price, low to high</option><option value="PRICE_HIGH">Price, high to low</option></>}
+  </select></label>;
+
   return (
     <>
     {national && <ExploreHero activeFilter={quickFilter} onFilter={toggleFilter} />}
     <section ref={resources} id={national ? "academic-resources" : undefined} className="discovery stack">
       <h2>{national ? "Academic resources" : scope === "CAMPUS_MATERIALS" ? "Study resources at your college" : "Items for campus pickup"}</h2>
-      <form className="search-bar" onSubmit={(event) => {
+      {campusMaterials ? <div className="campus-material-filters">
+        <label>Branch<select value={query.branch} onChange={event => filterMaterials({ branch: event.target.value })}>
+          <option value="">All branches</option>
+          {page?.filters?.branches.map(branch => <option key={branch}>{branch}</option>)}
+        </select></label>
+        <label>Semester<select value={query.semester} onChange={event => filterMaterials({ semester: event.target.value })}>
+          <option value="">All semesters</option>
+          {page?.filters?.semesters.map(semester => <option key={semester} value={semester}>Semester {semester}</option>)}
+        </select></label>
+        <label>Material type<select value={query.materialType} onChange={event => filterMaterials({ materialType: event.target.value })}>
+          <option value="">All materials</option>
+          {Object.entries(materialTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+        {sortField}
+      </div> : <form className="search-bar" onSubmit={(event) => {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
         const q = String(fields.get("q")).trim();
@@ -87,17 +113,10 @@ export function Discovery({ scope }: { scope: Scope }) {
       }}>
         {national ? <ExploreSearch value={search} onChange={setSearch} /> :
           <label className="search-main">Search <input name="q" type="search" placeholder="Search by topic or title" maxLength={120} /></label>}
-        {scope === "CAMPUS_MATERIALS" ? <label>Material type<select value={query.materialType}
-          onChange={event => update({ ...query, materialType: event.target.value, page: 0 })}>
-          <option value="">All materials</option>
-          {Object.entries(materialTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select></label> : national && <label>Subject <input name="subject" placeholder="All subjects" maxLength={80} /></label>}
-        <label>Sort <select name="sort" defaultValue={query.sort}>
-          <option value="RELEVANCE">Relevance</option><option value="NEWEST">Newest</option>
-          {!national && <><option value="PRICE_LOW">Price, low to high</option><option value="PRICE_HIGH">Price, high to low</option></>}
-        </select></label>
+        {national && <label>Subject <input name="subject" placeholder="All subjects" maxLength={80} /></label>}
+        {sortField}
         <button type="submit">Search</button>
-      </form>
+      </form>}
       {loading && <Feedback>Loading results…</Feedback>}
       {error && <Feedback error>{error.text} {!national && (error.status === 401 || error.status === 403) &&
         <Link href="/account">{error.status === 401 ? "Sign in" : "Edit profile"}</Link>}</Feedback>}
@@ -105,7 +124,7 @@ export function Discovery({ scope }: { scope: Scope }) {
       {!!cards.length && <div className="cards">{cards.map((card) => <ListingCard key={card.id} item={card} preview={showPreviews} owned={!!viewerId && card.ownerId === viewerId} />)}</div>}
       {!loading && !error && !cards.length && (quickFilter
         ? <Empty title="No matching resources on this page.">Submit the search to look across Academic Resources.</Empty>
-        : <Empty title="No matching resources.">Try another search or subject.</Empty>)}
+        : <Empty title="No matching resources.">{campusMaterials ? "Try a different combination of filters." : "Try another search or subject."}</Empty>)}
       {!loading && !error && (!!query.page || page?.hasNext) && <div className="pagination">
         <button className="secondary" type="button" disabled={query.page === 0} onClick={() => update({ ...query, page: query.page - 1 })}>Previous</button>
         <span>Page {query.page + 1}</span>

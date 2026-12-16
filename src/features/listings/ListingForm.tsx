@@ -15,6 +15,7 @@ import { uploadFile } from "./upload-file";
 export function ListingForm({ storageEnabled, original }: { storageEnabled: boolean; original?: Listing }) {
   const [scope, setScope] = useState<Scope>(original?.scope ?? "EXPLORE");
   const [branch, setBranch] = useState(original?.branch ?? "");
+  const [selling, setSelling] = useState((original?.priceMinor ?? 0) > 0);
   const [listing, setListing] = useState(original);
   const [files, setFiles] = useState<File[]>([]);
   const [removed, setRemoved] = useState(false);
@@ -24,6 +25,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
   const uploaded = useRef(new WeakMap<File, string>());
   const verification = useCollegeVerification();
   const campusLocked = verification.state?.status !== "VERIFIED";
+  const campusMaterials = scope === "CAMPUS_MATERIALS";
   const physical = scope === "CAMPUS_MARKETPLACE";
   const existing = !removed && listing?.assetId && (listing.scope === "CAMPUS_MARKETPLACE") === physical;
   const editingPublished = original?.status === "APPROVED";
@@ -59,7 +61,11 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     setProgress("Saving…");
     setNotice(undefined);
     try {
-      if (files.length && !storageEnabled) throw new Error("Cloud uploads are unavailable. Remove the attachment to save details only.");
+      if (campusMaterials && !branch.trim()) throw new Error("Enter a branch for the material.");
+      if (campusMaterials && !files.length && !existing) throw new Error("Attach the notes as a PDF or images.");
+      if (files.length && !storageEnabled) throw new Error(campusMaterials
+        ? "Cloud uploads are unavailable. Try again later to upload notes."
+        : "Cloud uploads are unavailable. Remove the attachment to save details only.");
       if (publish && !files.length && !existing) throw new Error("Choose an attachment before creating the listing.");
       const ids: string[] = [];
       for (const file of files) {
@@ -72,7 +78,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       }
       const next = await api<Listing>(listing ? "/listings/" + listing.id : "/listings", {
         method: listing ? "PUT" : "POST",
-        body: { scope, branch: scope === "CAMPUS_MATERIALS" ? branch.trim() : undefined,
+        body: { scope, branch: campusMaterials ? branch.trim() : undefined,
           semester: values.get("semester") ? Number(values.get("semester")) : null,
           itemCondition: values.get("itemCondition") || null, materialType: physical ? null : values.get("materialType"), title: values.get("title"), subject: physical ? undefined : values.get("subject"),
           description: values.get("description"), priceMinor: Math.round(Number(values.get("price")) * 100),
@@ -115,15 +121,20 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       {Object.entries(materialTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>}
     {!physical && <label>Subject<input name="subject" required disabled={busy} maxLength={80} defaultValue={original?.subject} /></label>}
-    {scope === "CAMPUS_MATERIALS" && <ListingBranchField collegeCode={campusLocked ? null : verification.state?.code}
+    {campusMaterials && <ListingBranchField collegeCode={campusLocked ? null : verification.state?.code}
       value={branch} onChange={setBranch} disabled={busy || campusLocked} />}
-    {scope === "CAMPUS_MATERIALS" && <label>Semester (optional)<input type="number" min="1" max="99" name="semester" defaultValue={original?.semester ?? ""} /></label>}
+    {campusMaterials && <label>Semester<input required disabled={busy} type="number" min="1" max="99" name="semester" defaultValue={original?.semester ?? ""} /></label>}
     {physical && <label>Item condition<select name="itemCondition" defaultValue={original?.itemCondition ?? ""}>
       <option value="">Select condition (optional)</option><option value="NEW">New</option>
       <option value="LIKE_NEW">Like new</option><option value="GOOD">Good</option><option value="FAIR">Fair</option>
     </select></label>}
-    <label>Price in ₹ (optional)<input name="price" type="number" min="0" max="100000" step="0.01" disabled={busy}
-      defaultValue={original?.priceMinor ? original.priceMinor / 100 : ""} /><small>Set a price if you want to sell.</small></label>
+    {campusMaterials && <fieldset className="material-pricing" disabled={busy}>
+      <legend>Pricing</legend>
+      <label><input type="radio" name="pricing" checked={!selling} onChange={() => setSelling(false)} /> Free</label>
+      <label><input type="radio" name="pricing" checked={selling} onChange={() => setSelling(true)} /> Sell</label>
+    </fieldset>}
+    {(!campusMaterials || selling) && <label>{campusMaterials ? "Price in ₹" : "Price in ₹ (optional)"}<input name="price" type="number" required={campusMaterials} min={campusMaterials ? "0.01" : "0"} max="100000" step="0.01" disabled={busy}
+      defaultValue={original?.priceMinor ? original.priceMinor / 100 : ""} />{!campusMaterials && <small>Set a price if you want to sell.</small>}</label>}
     {physical && <PickupLocation value={location} onChange={setLocation} disabled={busy} />}
     <label>Description<textarea name="description" rows={4} required maxLength={2000} disabled={busy} defaultValue={original?.description} /></label>
     <label>{physical ? "Product photos" : "Notes (PDF or images)"}<input type="file" multiple disabled={busy}
@@ -132,7 +143,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     {files.length > 0 ? <SelectedMedia files={files} photos={physical} /> : existing && listing && <ListingMedia listing={listing} />}
     {(files.length > 0 || existing) && <button type="button" disabled={busy} className="secondary"
       onClick={() => { setFiles([]); setRemoved(true); }}>Remove attachment</button>}
-    {!storageEnabled && <p className="muted">Cloud uploads are unavailable. You can save the listing details as a draft.</p>}
+    {!storageEnabled && <p className="muted">Cloud uploads are unavailable.{campusMaterials ? " Try again later to upload notes." : " You can save the listing details as a draft."}</p>}
     <div className="row">{!editingPublished && <button className="secondary" disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="draft">Save draft</button>}
       <button disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="publish">{editingPublished ? "Save changes" : "Create listing"}</button></div>
     {progress && <Feedback>{progress}</Feedback>}

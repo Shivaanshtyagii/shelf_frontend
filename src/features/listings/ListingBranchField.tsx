@@ -9,7 +9,7 @@ export function ListingBranchField({ collegeCode, value, onChange, disabled }: {
 }) {
   const offerings = useAcademicOfferings(collegeCode);
   return <>
-    <ProfileCombobox label="Branch or specialisation (optional)" name="branch" value={value}
+    <ProfileCombobox required label="Branch or specialisation" name="branch" value={value}
       maxLength={160} disabled={disabled} choices={branchChoices(offerings?.rows ?? [], value).slice(0, 12)}
       onChange={onChange} onSelect={choice => onChange(choice.label)} />
     {offerings && !offerings.rows.length && <small role="status">

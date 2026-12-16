@@ -1,5 +1,7 @@
 .hero + .discovery { margin-top: 2.4rem; }
 .search-bar { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.65rem; align-items: end; }
+.campus-material-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem; }
+.campus-material-filters label { min-width: 0; }
 .search-bar button { align-self: end; }
 .cards { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .listing-card { min-width: 0; display: flex; flex-direction: column; border-radius: var(--radius); background: white; border: 1px solid var(--line); overflow: hidden; }
