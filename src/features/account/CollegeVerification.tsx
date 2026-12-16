@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, message } from "@/lib/api";
+import { UploadProgress } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
 
 const endpoint = "/account/college-verification";
@@ -38,6 +39,7 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
   const dialog = useRef<HTMLDialogElement>(null);
   const [method, setMethod] = useState<"email" | "proof">("email");
   const [sent, setSent] = useState(false);
+  const [percent, setPercent] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   if (!state) return null;
@@ -51,7 +53,8 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
     setBusy(true); setNotice("");
     try {
       if (verified) await api(endpoint, { method: "DELETE" });
-      else if (method === "proof") await api(endpoint + "/proof", { method: "POST", body: form });
+      else if (method === "proof") await api(endpoint + "/proof", { method: "POST", body: form,
+        onUploadProgress: (loaded, total) => setPercent(Math.floor(100 * loaded / total)) });
       else if (sent) await api(endpoint + "/confirm", { method: "POST", body: { otp: form.get("otp") } });
       else {
         await api(endpoint + "/email", { method: "POST", body: { email: form.get("email") } });
@@ -62,7 +65,7 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
       setSent(false);
       dialog.current?.close();
     } catch (err) { setNotice(message(err)); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setPercent(undefined); }
   }
   return <>
     {verified && <span className="tag">✓ Verified Student</span>}
@@ -84,6 +87,7 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
             <small>PDF, JPEG or PNG, up to 5 MiB. Gemini checks the ID against your saved full name and college. Shelf does not store the uploaded ID.</small></label>}
         <button disabled={busy}>{busy ? "Checking…" : verified ? "Confirm reset" : method === "proof" ? "Submit proof" : sent ? "Confirm code" : "Send code"}</button>
       </form>
+      {busy && !verified && method === "proof" && <UploadProgress label={percent === 100 ? "Checking your ID…" : "Uploading college ID…"} percent={percent === 100 ? undefined : percent} />}
       {!verified && <button type="button" className="text-button" disabled={busy} onClick={() => { setMethod(method === "email" ? "proof" : "email"); setNotice(""); }}>
         {method === "email" ? "Upload college ID card" : "Use college email"}</button>}
       {sent && method === "email" && <button className="text-button" disabled={busy} onClick={() => setSent(false)}>Request another code</button>}

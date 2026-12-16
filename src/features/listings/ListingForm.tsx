@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
 import { materialTypes, scopeLabels, type Listing, type Scope } from "./model";
+import { UploadProgress } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
 import { ListingMedia, SelectedMedia } from "./ListingMedia";
 import { ListingBranchField } from "./ListingBranchField";
@@ -14,6 +15,8 @@ import { uploadFile } from "./upload-file";
 
 export function ListingForm({ storageEnabled, original }: { storageEnabled: boolean; original?: Listing }) {
   const [scope, setScope] = useState<Scope>(original?.scope ?? "EXPLORE");
+  const [materialType, setMaterialType] = useState<string>(original?.materialType ?? "");
+  const [progressPercent, setProgressPercent] = useState<number>();
   const [branch, setBranch] = useState(original?.branch ?? "");
   const [selling, setSelling] = useState((original?.priceMinor ?? 0) > 0);
   const [listing, setListing] = useState(original);
@@ -50,7 +53,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       setFiles(selection);
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : "Could not prepare these files.", error: true });
-    } finally { setProgress(""); }
+    } finally { setProgress(""); setProgressPercent(undefined); }
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -61,6 +64,9 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     setProgress("Saving…");
     setNotice(undefined);
     try {
+      if (!physical && materialType === "OTHER" && !String(values.get("customMaterialType") ?? "").trim()) {
+        throw new Error("Enter a custom material type.");
+      }
       if (campusMaterials && !branch.trim()) throw new Error("Enter a branch for the material.");
       if (campusMaterials && !files.length && !existing) throw new Error("Attach the notes as a PDF or images.");
       if (files.length && !storageEnabled) throw new Error(campusMaterials
@@ -68,19 +74,30 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
         : "Cloud uploads are unavailable. Remove the attachment to save details only.");
       if (publish && !files.length && !existing) throw new Error("Choose an attachment before creating the listing.");
       const ids: string[] = [];
+      const totalBytes = files.reduce((total, file) => total + file.size, 0);
+      let completedBytes = 0;
       for (const file of files) {
         let id = uploaded.current.get(file);
         if (!id) {
-          id = await uploadFile(file, physical, setProgress);
+          setProgress("Uploading attachments…");
+          id = await uploadFile(file, physical, stage => {
+            setProgress(stage);
+            if (stage === "Checking your document…") setProgressPercent(undefined);
+          }, (loaded, total) => {
+            setProgressPercent(Math.floor(100 * (completedBytes + file.size * loaded / total) / totalBytes));
+          });
           uploaded.current.set(file, id);
         }
         ids.push(id);
+        completedBytes += file.size;
       }
+      setProgress("Saving listing…");
+      setProgressPercent(undefined);
       const next = await api<Listing>(listing ? "/listings/" + listing.id : "/listings", {
         method: listing ? "PUT" : "POST",
         body: { scope, branch: campusMaterials ? branch.trim() : undefined,
           semester: values.get("semester") ? Number(values.get("semester")) : null,
-          itemCondition: values.get("itemCondition") || null, materialType: physical ? null : values.get("materialType"), title: values.get("title"), subject: physical ? undefined : values.get("subject"),
+          itemCondition: values.get("itemCondition") || null, materialType: physical ? null : materialType, customMaterialType: !physical && materialType === "OTHER" ? values.get("customMaterialType") : null, title: values.get("title"), subject: physical ? undefined : values.get("subject"),
           description: values.get("description"), priceMinor: Math.round(Number(values.get("price")) * 100),
           pickupLocation: physical ? location.address : null, pickupPlaceId: physical ? location.placeId : null, assetId: ids[0] ?? (existing ? listing?.assetId : null),
           extraPhotoIds: ids.length ? ids.slice(1) : undefined, revision: listing?.revision ?? 0, publish },
@@ -91,7 +108,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       setNotice({ text: editingPublished ? "Changes saved." : publish ? "Listing published." : "Draft saved.", error: false });
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : message(error), error: true });
-    } finally { setProgress(""); }
+    } finally { setProgress(""); setProgressPercent(undefined); }
   }
 
   if (listing && !editingPublished && !["DRAFT", "REJECTED"].includes(listing.status)) return <div className="stack">
@@ -116,10 +133,12 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     {verification.state && campusLocked && <div className="row"><span>Verify your college to publish campus listings.</span>
       <CollegeVerificationControl state={verification.state} label="Verify now" /></div>}
     <label>{physical ? "Product name" : "Title"}<input name="title" required maxLength={120} disabled={busy} defaultValue={original?.title} /></label>
-    {!physical && <label>Material type<select name="materialType" required disabled={busy} defaultValue={original?.materialType ?? ""}>
+    {!physical && <label>Material type<select name="materialType" required disabled={busy} value={materialType} onChange={event => setMaterialType(event.target.value)}>
       <option value="" disabled>Choose a material type</option>
       {Object.entries(materialTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>}
+    {!physical && materialType === "OTHER" && <label>Custom material type<input name="customMaterialType" required
+      maxLength={80} disabled={busy} defaultValue={original?.customMaterialType ?? ""} /></label>}
     {!physical && <label>Subject<input name="subject" required disabled={busy} maxLength={80} defaultValue={original?.subject} /></label>}
     {campusMaterials && <ListingBranchField collegeCode={campusLocked ? null : verification.state?.code}
       value={branch} onChange={setBranch} disabled={busy || campusLocked} />}
@@ -146,7 +165,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     {!storageEnabled && <p className="muted">Cloud uploads are unavailable.{campusMaterials ? " Try again later to upload notes." : " You can save the listing details as a draft."}</p>}
     <div className="row">{!editingPublished && <button className="secondary" disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="draft">Save draft</button>}
       <button disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="publish">{editingPublished ? "Save changes" : "Create listing"}</button></div>
-    {progress && <Feedback>{progress}</Feedback>}
+    {progress && <UploadProgress label={progress} percent={progressPercent} />}
     {notice && <Feedback error={notice.error}>{notice.text} {listing && <Link href={listing.status === "DRAFT" ? "/my-stuff?tab=drafts" : "/my-stuff"}>My Stuff</Link>}</Feedback>}
   </form>;
 }

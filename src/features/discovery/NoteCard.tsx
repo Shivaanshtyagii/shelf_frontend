@@ -32,6 +32,7 @@ export function NoteCard({ item, owned }: { item: Card; owned: boolean }) {
     </div>
     <div className="note-details">
       <div className="note-heading"><h3>{item.title}</h3><strong>{item.priceMinor ? price(item.priceMinor) : "Free"}</strong></div>
+      {item.customMaterialType && <p className="listing-extra">{item.customMaterialType}</p>}
       <p className="note-description" tabIndex={0}>{item.description}</p>
       <div className="note-actions">
         <button type="button" onClick={() => setReaderPage(1)}>View PDF</button>

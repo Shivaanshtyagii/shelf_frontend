@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
 import { uploadAsset } from "@/lib/upload-asset";
+import { UploadProgress } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
 import type { Member } from "../model";
 import { profilePhotoChanged } from "../session";
@@ -30,6 +31,7 @@ export function ProfilePhotoEditor({ member }: { member: Member }) {
   const [photoId, setPhotoId] = useState(member.photoAssetId);
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();
+  const [percent, setPercent] = useState<number>();
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
 
@@ -48,7 +50,8 @@ export function ProfilePhotoEditor({ member }: { member: Member }) {
     setNotice(undefined);
     try {
       const photo = await preparePhoto(file).catch(() => { throw new Error("Choose a readable JPEG or PNG photo."); });
-      const assetId = await uploadAsset(photo, "PHOTO");
+      const assetId = await uploadAsset(photo, "PHOTO", (loaded, total) => setPercent(Math.floor(100 * loaded / total)));
+      setPercent(undefined);
       await api("/account/profile/photo", { method: "PUT", body: { assetId } });
       setPhotoId(assetId);
       setFile(undefined);
@@ -57,7 +60,7 @@ export function ProfilePhotoEditor({ member }: { member: Member }) {
       setNotice({ text: "Profile photo saved." });
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : message(error), error: true });
-    } finally { setSaving(false); }
+    } finally { setSaving(false); setPercent(undefined); }
   }
 
   return <form className="stack" onSubmit={save}>
@@ -75,6 +78,7 @@ export function ProfilePhotoEditor({ member }: { member: Member }) {
       }} />
     <small id="profile-photo-help">{member.verified ? "JPEG or PNG, up to 8 MB." : "Verify your email to upload a photo."}</small>
     <button disabled={!file || saving}>{saving ? "Saving photo…" : "Save photo"}</button>
+    {saving && <UploadProgress label={percent === undefined || percent === 100 ? "Preparing or saving photo…" : "Uploading photo…"} percent={percent === 100 ? undefined : percent} />}
     {notice && <Feedback error={notice.error}>{notice.text}</Feedback>}
   </form>;
 }

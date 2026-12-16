@@ -1,11 +1,12 @@
 import { uploadAsset } from "@/lib/upload-asset";
 import { api } from "@/lib/api";
+import { uploadRequest, type TransferProgress } from "@/lib/upload-request";
 
 type Plan = { multipart: boolean; targets: { offset: number; sizeBytes: number; url: string }[] };
 
-export async function uploadFile(file: File, photo: boolean, onProgress: (value: string) => void) {
+export async function uploadFile(file: File, photo: boolean, onStage: (value: string) => void, onProgress: TransferProgress) {
   if (photo || file.size <= 8 * 1024 ** 2) {
-    return uploadAsset(file, photo ? "PHOTO" : "PDF");
+    return uploadAsset(file, photo ? "PHOTO" : "PDF", onProgress);
   }
   const { id } = await api<{ id: string }>("/documents", { method: "POST",
     body: { type: "PDF", files: [{ mimeType: "application/pdf", sizeBytes: file.size }] } });
@@ -14,18 +15,22 @@ export async function uploadFile(file: File, photo: boolean, onProgress: (value:
   const plan = await api<Plan>(input + "/urls", { method: "POST" });
   const etags: string[] = [];
   for (const [index, target] of plan.targets.entries()) {
-    onProgress("Uploading part " + (index + 1) + " of " + plan.targets.length + "…");
-    const response = await fetch(target.url, { method: "PUT", body: file.slice(target.offset, target.offset + target.sizeBytes),
-      headers: plan.multipart ? {} : { "Content-Type": "application/pdf" } });
-    if (!response.ok) throw new Error("The file upload failed. Please retry.");
+    onStage("Uploading part " + (index + 1) + " of " + plan.targets.length + "…");
+    const response = await uploadRequest(target.url, {
+      method: "PUT",
+      body: file.slice(target.offset, target.offset + target.sizeBytes),
+      headers: plan.multipart ? undefined : new Headers({ "Content-Type": "application/pdf" }),
+      onProgress: loaded => onProgress(target.offset + loaded, file.size),
+    });
+    if (response.status < 200 || response.status >= 300) throw new Error("The file upload failed. Please retry.");
     if (plan.multipart) {
-      const etag = response.headers.get("etag");
+      const etag = response.getResponseHeader("etag");
       if (!etag) throw new Error("Storage did not expose the upload receipt. Check bucket CORS.");
       etags.push(etag);
     }
   }
+  onStage("Checking your document…");
   await api(input + "/complete", { method: "POST", body: { etags } });
-  onProgress("Checking your document…");
   for (let attempt = 0; attempt < 180; attempt++) {
     const doc = await api<{ status: string; errorReason?: string }>(path);
     if (doc.status === "READY") return id;

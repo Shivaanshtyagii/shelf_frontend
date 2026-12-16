@@ -2,11 +2,12 @@ export type Scope = "EXPLORE" | "CAMPUS_MATERIALS" | "CAMPUS_MARKETPLACE";
 export type ListingStatus = "DRAFT" | "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
 export const materialTypes = {
   NOTES: "Study notes", PYQ: "Previous year questions (PYQs)", LAB_MANUAL: "Lab manuals",
-  CHEATSHEET: "Cheatsheets", HANDWRITTEN: "Handwritten notes", MID_SEM: "Mid-sem papers", END_SEM: "End-sem papers",
+  CHEATSHEET: "Cheatsheets", HANDWRITTEN: "Handwritten notes", MID_SEM: "Mid-sem papers", END_SEM: "End-sem papers", OTHER: "Other",
 } as const;
 
 export type Card = {
   ownerId?: string;
+  customMaterialType?: string | null;
   branch?: string | null;
   semester?: number | null; itemCondition?: "NEW" | "LIKE_NEW" | "GOOD" | "FAIR" | null;
   materialType?: keyof typeof materialTypes | null;
@@ -17,7 +18,7 @@ export type Card = {
 export type Listing = Card & {
   ownerId: string; institutionId: string | null; assetId: string | null; status: ListingStatus; revision: number;
 };
-export type ListingPage = { items: Card[]; page: number; hasNext: boolean; filters?: { branches: string[]; semesters: number[] } | null };
+export type ListingPage = { items: Card[]; page: number; hasNext: boolean; totalPages: number; filters?: { branches: string[]; semesters: number[] } | null };
 
 export const scopeLabels: Record<Scope, string> = {
   EXPLORE: "Explore", CAMPUS_MATERIALS: "Campus Materials", CAMPUS_MARKETPLACE: "Campus Marketplace",

@@ -1,3 +1,5 @@
+import { uploadRequest, type TransferProgress } from "./upload-request";
+
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) {
     super(message);
@@ -14,6 +16,7 @@ type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
+  onUploadProgress?: TransferProgress;
 };
 
 async function request<T>(url: string, init: RequestInit): Promise<T> {
@@ -30,7 +33,7 @@ async function request<T>(url: string, init: RequestInit): Promise<T> {
   return body as T;
 }
 
-export async function api<T>(url: string, { method = "GET", body, signal }: RequestOptions = {}): Promise<T> {
+export async function api<T>(url: string, { method = "GET", body, signal, onUploadProgress }: RequestOptions = {}): Promise<T> {
   const headers = new Headers();
   if (method !== "GET" && !managed) {
     const csrf = await request<{ header: string; token: string }>("/auth/csrf", { signal });
@@ -38,6 +41,15 @@ export async function api<T>(url: string, { method = "GET", body, signal }: Requ
   }
   const multipart = body instanceof FormData;
   if (body !== undefined && !multipart) headers.set("Content-Type", "application/json");
+  if (multipart && onUploadProgress) {
+    const xhr = await uploadRequest(apiUrl(url), { method, headers, body, onProgress: onUploadProgress });
+    const contentType = xhr.getResponseHeader("content-type") ?? "";
+    const result = contentType.includes("json") && xhr.responseText ? JSON.parse(xhr.responseText) : undefined;
+    if (xhr.status < 200 || xhr.status >= 300) {
+      throw new ApiError(xhr.status, result?.detail ?? (contentType.startsWith("text/plain") ? xhr.responseText : "The upload could not be completed."));
+    }
+    return result as T;
+  }
   return request<T>(url, {
     method, signal, headers, body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
   });

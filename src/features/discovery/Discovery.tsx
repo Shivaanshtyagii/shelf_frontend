@@ -5,6 +5,7 @@ import { CampusCollegePicker } from "./CampusCollegePicker";
 import Link from "next/link";
 import { api, ApiError, message } from "@/lib/api";
 import { materialTypes, type ListingPage, type Scope } from "@/features/listings/model";
+import { Pagination } from "@/ui/Pagination";
 import { Empty, Feedback } from "@/ui/Feedback";
 import { currentMember } from "@/features/account/session";
 import type { Profile } from "@/features/account/model";
@@ -143,11 +144,11 @@ export function Discovery({ scope }: { scope: Scope }) {
       {!loading && !error && !cards.length && (quickFilter
         ? <Empty title="No matching resources on this page.">Submit the search to look across Academic Resources.</Empty>
         : <Empty title="No matching resources.">{campusMaterials ? "Try a different combination of filters." : "Try another search or subject."}</Empty>)}
-      {!loading && !error && (!!query.page || page?.hasNext) && <div className="pagination">
-        <button className="secondary" type="button" disabled={query.page === 0} onClick={() => update({ ...query, page: query.page - 1 })}>Previous</button>
-        <span>Page {query.page + 1}</span>
-        <button className="secondary" type="button" disabled={!page?.hasNext} onClick={() => update({ ...query, page: query.page + 1 })}>Next</button>
-      </div>}
+      {!error && page && <Pagination page={query.page} totalPages={page.totalPages ?? 0}
+        onChange={nextPage => {
+          update({ ...query, page: nextPage });
+          resources.current?.scrollIntoView({ block: "start" });
+        }} />}
     </section>
     </>
   );
