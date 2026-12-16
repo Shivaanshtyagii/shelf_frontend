@@ -7,6 +7,7 @@ import { api, ApiError, message } from "@/lib/api";
 import { materialTypes, type ListingPage, type Scope } from "@/features/listings/model";
 import { Empty, Feedback } from "@/ui/Feedback";
 import { currentMember } from "@/features/account/session";
+import type { Profile } from "@/features/account/model";
 import { ListingCard } from "./ListingCard";
 import { previews } from "./previews";
 import { ExploreHero, type QuickFilter } from "./ExploreHero";
@@ -27,17 +28,29 @@ export function Discovery({ scope }: { scope: Scope }) {
   const [error, setError] = useState<{ text: string; status?: number }>();
 
   const [viewerId, setViewerId] = useState<string>();
+  const [collegeName, setCollegeName] = useState<string>();
 
   useEffect(() => {
     if (scope === "CAMPUS_MARKETPLACE") return;
     const abort = new AbortController();
     currentMember(abort.signal).then(member => {
-      if (!abort.signal.aborted) setViewerId(member?.id);
+      if (!abort.signal.aborted) {
+        setViewerId(member?.id);
+      }
     }).catch(() => {
       if (!abort.signal.aborted) setViewerId(undefined);
     });
     return () => abort.abort();
   }, [scope]);
+
+  useEffect(() => {
+    if (!campusMaterials) return;
+    const abort = new AbortController();
+    api<Profile>("/account/profile", { signal: abort.signal })
+      .then(profile => { if (!abort.signal.aborted) setCollegeName(profile.collegeName ?? undefined); })
+      .catch(() => {});
+    return () => abort.abort();
+  }, [campusMaterials]);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -77,7 +90,10 @@ export function Discovery({ scope }: { scope: Scope }) {
     ? availableCards.filter(card => quickFilter.pattern.test([card.title, card.subject, card.description].join(" ")))
     : availableCards;
 
-  if (!national && error?.status === 409) return <CampusCollegePicker onSaved={() => update({ ...query, page: 0 })} />;
+  if (!national && error?.status === 409) return <CampusCollegePicker onSaved={() => {
+    api<Profile>("/account/profile").then(profile => setCollegeName(profile.collegeName ?? undefined)).catch(() => {});
+    update({ ...query, page: 0 });
+  }} />;
 
   const sortField = <label>Sort <select name="sort" defaultValue={query.sort} onChange={campusMaterials ? event => filterMaterials({ sort: event.target.value }) : undefined}>
     <option value="RELEVANCE">Relevance</option><option value="NEWEST">Newest</option>
@@ -88,7 +104,7 @@ export function Discovery({ scope }: { scope: Scope }) {
     <>
     {national && <ExploreHero activeFilter={quickFilter} onFilter={toggleFilter} />}
     <section ref={resources} id={national ? "academic-resources" : undefined} className="discovery stack">
-      <h2>{national ? "Academic resources" : scope === "CAMPUS_MATERIALS" ? "Study resources at your college" : "Items for campus pickup"}</h2>
+      <h2>{national ? "Academic resources" : campusMaterials ? `Study notes at ${collegeName ?? "your college"}` : "Items for campus pickup"}</h2>
       {campusMaterials ? <div className="campus-material-filters">
         <label>Branch<select value={query.branch} onChange={event => filterMaterials({ branch: event.target.value })}>
           <option value="">All branches</option>
