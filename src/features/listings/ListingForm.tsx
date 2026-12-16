@@ -9,6 +9,8 @@ import { UploadProgress } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
 import { ListingMedia, SelectedMedia } from "./ListingMedia";
 import { ListingBranchField } from "./ListingBranchField";
+import { MarketplaceCategoryFields } from "./MarketplaceCategoryFields";
+import { itemConditions, saleTypes, useMarketplaceCatalog } from "./marketplace";
 import { PickupLocation } from "./PickupLocation";
 import { makePdf } from "./pdf";
 import { uploadFile } from "./upload-file";
@@ -30,6 +32,9 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
   const campusLocked = verification.state?.status !== "VERIFIED";
   const campusMaterials = scope === "CAMPUS_MATERIALS";
   const physical = scope === "CAMPUS_MARKETPLACE";
+  const { catalog, error: catalogError } = useMarketplaceCatalog(physical && !campusLocked);
+  const originalItem = catalog.find(row => row.code === original?.marketplaceItemCode);
+  const [saleType, setSaleType] = useState(original?.saleType ?? (original?.priceMinor ? "FIXED_PRICE" : "GIVEAWAY"));
   const existing = !removed && listing?.assetId && (listing.scope === "CAMPUS_MARKETPLACE") === physical;
   const editingPublished = original?.status === "APPROVED";
   const busy = Boolean(progress);
@@ -98,6 +103,8 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
         body: { scope, branch: campusMaterials ? branch.trim() : undefined,
           semester: values.get("semester") ? Number(values.get("semester")) : null,
           itemCondition: values.get("itemCondition") || null, materialType: physical ? null : materialType, customMaterialType: !physical && materialType === "OTHER" ? values.get("customMaterialType") : null, title: values.get("title"), subject: physical ? undefined : values.get("subject"),
+          marketplaceItemCode: physical ? values.get("item") || original?.marketplaceItemCode || null : null,
+          brandModel: physical ? values.get("brandModel") : null, saleType: physical ? saleType : null,
           description: values.get("description"), priceMinor: Math.round(Number(values.get("price")) * 100),
           pickupLocation: physical ? location.address : null, pickupPlaceId: physical ? location.placeId : null, assetId: ids[0] ?? (existing ? listing?.assetId : null),
           extraPhotoIds: ids.length ? ids.slice(1) : undefined, revision: listing?.revision ?? 0, publish },
@@ -143,17 +150,27 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     {campusMaterials && <ListingBranchField collegeCode={campusLocked ? null : verification.state?.code}
       value={branch} onChange={setBranch} disabled={busy || campusLocked} />}
     {campusMaterials && <label>Semester<input required disabled={busy} type="number" min="1" max="99" name="semester" defaultValue={original?.semester ?? ""} /></label>}
-    {physical && <label>Item condition<select name="itemCondition" defaultValue={original?.itemCondition ?? ""}>
-      <option value="">Select condition (optional)</option><option value="NEW">New</option>
-      <option value="LIKE_NEW">Like new</option><option value="GOOD">Good</option><option value="FAIR">Fair</option>
-    </select></label>}
+    {physical && <fieldset className="panel stack" disabled={busy || campusLocked}>
+      <legend>Marketplace details</legend>
+      {catalog.length > 0 && <MarketplaceCategoryFields key={originalItem?.code ?? "new"} catalog={catalog}
+        initial={originalItem && { category: originalItem.category, subcategory: originalItem.subcategory, item: originalItem.code }} />}
+      {catalogError && <Feedback error>Marketplace categories are unavailable.</Feedback>}
+      <label>Brand or model (optional)<input name="brandModel" maxLength={100} defaultValue={original?.brandModel ?? ""} /></label>
+      <label>Item condition<select name="itemCondition" defaultValue={original?.itemCondition ?? ""}>
+        <option value="">Select condition (optional)</option>
+        {Object.entries(itemConditions).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+      </select></label>
+      <label>Listing type<select value={saleType} onChange={event => setSaleType(event.target.value as typeof saleType)}>
+        {Object.entries(saleTypes).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+      </select></label>
+    </fieldset>}
     {campusMaterials && <fieldset className="material-pricing" disabled={busy}>
       <legend>Pricing</legend>
       <label><input type="radio" name="pricing" checked={!selling} onChange={() => setSelling(false)} /> Free</label>
       <label><input type="radio" name="pricing" checked={selling} onChange={() => setSelling(true)} /> Sell</label>
     </fieldset>}
-    {(!campusMaterials || selling) && <label>{campusMaterials ? "Price in ₹" : "Price in ₹ (optional)"}<input name="price" type="number" required={campusMaterials} min={campusMaterials ? "0.01" : "0"} max="100000" step="0.01" disabled={busy}
-      defaultValue={original?.priceMinor ? original.priceMinor / 100 : ""} />{!campusMaterials && <small>Set a price if you want to sell.</small>}</label>}
+    {(physical ? saleType !== "GIVEAWAY" : !campusMaterials || selling) && <label>{campusMaterials || physical ? "Price in ₹" : "Price in ₹ (optional)"}<input name="price" type="number" required={campusMaterials || physical} min={campusMaterials || physical ? "0.01" : "0"} max="100000" step="0.01" disabled={busy}
+      defaultValue={original?.priceMinor ? original.priceMinor / 100 : ""} />{!campusMaterials && !physical && <small>Set a price if you want to sell.</small>}</label>}
     {physical && <PickupLocation value={location} onChange={setLocation} disabled={busy} />}
     <label>Description<textarea name="description" rows={4} required maxLength={2000} disabled={busy} defaultValue={original?.description} /></label>
     <label>{physical ? "Product photos" : "Notes (PDF or images)"}<input type="file" multiple disabled={busy}

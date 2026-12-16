@@ -1,3 +1,5 @@
+import type { itemConditions, saleTypes } from "./marketplace";
+
 export type Scope = "EXPLORE" | "CAMPUS_MATERIALS" | "CAMPUS_MARKETPLACE";
 export type ListingStatus = "DRAFT" | "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
 export const materialTypes = {
@@ -9,7 +11,10 @@ export type Card = {
   ownerId?: string;
   customMaterialType?: string | null;
   branch?: string | null;
-  semester?: number | null; itemCondition?: "NEW" | "LIKE_NEW" | "GOOD" | "FAIR" | null;
+  semester?: number | null; itemCondition?: keyof typeof itemConditions | null;
+  saleType?: keyof typeof saleTypes | null;
+  marketplaceItemCode?: string | null;
+  brandModel?: string | null;
   materialType?: keyof typeof materialTypes | null;
   id: string; scope: Scope; title: string; description: string; subject: string; priceMinor: number;
   pickupPlaceId?: string | null; pickupLocation?: string | null; extraPhotoCount?: number;

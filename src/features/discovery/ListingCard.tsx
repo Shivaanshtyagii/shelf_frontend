@@ -4,18 +4,22 @@ import { useState } from "react";
 import Link from "next/link";
 import { api, apiUrl, message } from "@/lib/api";
 import { price } from "@/lib/format";
+import { itemConditions, saleTypes } from "@/features/listings/marketplace";
 import type { Card } from "@/features/listings/model";
 import { PickupMap } from "@/features/listings/PickupLocation";
 import { ExpandableMedia } from "@/features/listings/ListingMedia";
 import { NoteCard } from "./NoteCard";
 import { Feedback } from "@/ui/Feedback";
 
-export function ListingCard({ item, preview, owned }: { item: Card; preview: boolean; owned: boolean }) {
+export function ListingCard({ item, preview, owned, marketplaceCategory }: { item: Card; preview: boolean; owned: boolean; marketplaceCategory?: string }) {
   const [reporting, setReporting] = useState(false);
   const [status, setStatus] = useState<{ error: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
   const [failedCover, setFailedCover] = useState<string>();
   const physical = item.scope === "CAMPUS_MARKETPLACE";
+  const details = [
+    item.brandModel, item.itemCondition && itemConditions[item.itemCondition], item.saleType && saleTypes[item.saleType],
+  ].filter(Boolean).join(" · ");
   const cover = apiUrl("/published/" + item.id + "/file");
   if (!physical && !preview) return <NoteCard item={item} owned={owned} />;
   async function act(path: string, body: unknown, success: string) {
@@ -40,8 +44,9 @@ export function ListingCard({ item, preview, owned }: { item: Card; preview: boo
           className="listing-cover" loading="lazy" onError={() => setFailedCover(cover)} />}
       </div>
       <div className="listing-body">
-        <div className="listing-meta"><span>{item.subject}</span>{preview && <span className="tag">Preview</span>}</div>
+        <div className="listing-meta"><span>{physical ? marketplaceCategory ?? "Uncategorized" : item.subject}</span>{preview && <span className="tag">Preview</span>}</div>
         <h3>{item.title}</h3>
+        {physical && details && <p className="listing-extra">{details}</p>}
         <p>{item.description}</p>
         <div className="card-actions">
           <strong>{item.priceMinor > 0 ? price(item.priceMinor) : "Free"}</strong>
