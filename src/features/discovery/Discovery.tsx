@@ -104,7 +104,9 @@ export function Discovery({ scope }: { scope: Scope }) {
     <>
     {national && <ExploreHero activeFilter={quickFilter} onFilter={toggleFilter} />}
     <section ref={resources} id={national ? "academic-resources" : undefined} className="discovery stack">
-      <h2>{national ? "Academic resources" : campusMaterials ? `Study notes at ${collegeName ?? "your college"}` : "Items for campus pickup"}</h2>
+      {campusMaterials ? <header className="campus-heading">
+        <h2>Study notes <span>at {collegeName ?? "your college"}</span></h2>
+      </header> : <h2>{national ? "Academic resources" : "Items for campus pickup"}</h2>}
       {campusMaterials ? <div className="campus-material-filters">
         <label>Branch<select value={query.branch} onChange={event => filterMaterials({ branch: event.target.value })}>
           <option value="">All branches</option>
