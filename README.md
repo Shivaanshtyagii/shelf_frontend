@@ -24,3 +24,9 @@ npm run build
 ### Google Maps pickup locations
 
 Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in `.env.local` and restart Next.js to enable Google place suggestions. Enable Maps JavaScript API, Places API (New), and Maps Embed API in the key’s Google Cloud project. Restrict the browser key to those APIs and your local and production website origins. For the production build, set the GitHub Actions repository variable with the same name. Existing text addresses continue to open in Google Maps.
+
+### Bulk campus PDFs
+
+On **Upload / Scan**, a signed-in, college-verified user can expand **Bulk import PDFs for Your College**. Pick PDFs or an extracted folder (not a ZIP). Paths such as `Year 1/SEM 1/Mathematics/questions/file.pdf` supply semester and subject suggestions; review metadata and assign the correct branch before uploading. Files flagged as possible personal or non-course records are excluded from the **Select ready PDFs** shortcut. Review rights and suitability before selecting any files.
+
+The bulk importer saves free campus listings as drafts first and checks for matching listing metadata in your existing drafts and listings. After reviewing, explicitly select saved drafts and confirm publishing. Keep the page open for batch progress and use **Stop after this file** if needed. Saved drafts can still be managed from **My Stuff** after leaving the page. For an uncertain save, check **My Stuff** before retrying.

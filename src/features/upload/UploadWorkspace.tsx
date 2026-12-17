@@ -10,6 +10,7 @@ import type { Listing } from "@/features/listings/model";
 import type { Member } from "@/features/account/model";
 import { Feedback } from "@/ui/Feedback";
 import { ListingForm } from "@/features/listings/ListingForm";
+import { BulkPdfImporter } from "./BulkPdfImporter";
 
 export function UploadWorkspace() {
   const draftId = useSearchParams().get("draft");
@@ -50,5 +51,9 @@ export function UploadWorkspace() {
               original={draftId ? draft : undefined} />}
       </>}
     </section>
+    {!draftId && member && !loading && <details className="panel stack">
+      <summary>Bulk import PDFs for Your College</summary>
+      <BulkPdfImporter storageEnabled={Boolean(capabilities?.assets)} />
+    </details>}
   </div>;
 }
