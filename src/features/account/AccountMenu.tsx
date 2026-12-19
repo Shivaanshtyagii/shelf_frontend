@@ -42,6 +42,7 @@ export function AccountMenu() {
     </summary>
     <div className="account-links">
       <Link href="/account/dashboard" onClick={closeMenu}>My profile</Link>
+      <Link href="/saved-notes" onClick={closeMenu}>Saved notes</Link>
       <Link href="/my-stuff" onClick={closeMenu}>My Stuff</Link>
     </div>
   </details>;

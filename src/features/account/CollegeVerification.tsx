@@ -8,6 +8,7 @@ import { UploadProgress } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
 
 const endpoint = "/account/college-verification";
+const proofEnabled = process.env.NEXT_PUBLIC_ENABLE_COLLEGE_VISION === "true";
 const changed = "shelf:college-verification";
 export type CollegeStatus = { code: string | null; college: string | null; status: string; method: string | null; reason: string | null; suggestedEmail: string | null };
 
@@ -71,7 +72,7 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
     {verified && <span className="tag">✓ Verified Student</span>}
     {(!verified || reset) && <button type="button" className="secondary" onClick={() => { setNotice(""); dialog.current?.showModal(); }}>
         {verified ? "Reset verification" : label}</button>}
-    {reset && !verified && <button type="button" className="secondary" onClick={() => {
+    {proofEnabled && reset && !verified && <button type="button" className="secondary" onClick={() => {
       setMethod("proof"); setNotice(""); dialog.current?.showModal();
     }}>Upload college ID card</button>}
     {state.status === "REJECTED" && <Feedback error>{state.reason || "Proof rejected. Try again with current enrollment proof."}</Feedback>}
@@ -88,7 +89,7 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
         <button disabled={busy}>{busy ? "Checking…" : verified ? "Confirm reset" : method === "proof" ? "Submit proof" : sent ? "Confirm code" : "Send code"}</button>
       </form>
       {busy && !verified && method === "proof" && <UploadProgress label={percent === 100 ? "Checking your ID…" : "Uploading college ID…"} percent={percent === 100 ? undefined : percent} />}
-      {!verified && <button type="button" className="text-button" disabled={busy} onClick={() => { setMethod(method === "email" ? "proof" : "email"); setNotice(""); }}>
+      {proofEnabled && !verified && <button type="button" className="text-button" disabled={busy} onClick={() => { setMethod(method === "email" ? "proof" : "email"); setNotice(""); }}>
         {method === "email" ? "Upload college ID card" : "Use college email"}</button>}
       {sent && method === "email" && <button className="text-button" disabled={busy} onClick={() => setSent(false)}>Request another code</button>}
       {notice && <Feedback>{notice}</Feedback>}

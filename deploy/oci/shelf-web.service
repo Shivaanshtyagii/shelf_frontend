@@ -12,7 +12,7 @@ Environment=NODE_ENV=production
 EnvironmentFile=/etc/shelf/web.env
 ExecStart=/usr/local/bin/node /opt/shelf/frontend/node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
 Restart=on-failure
-RestartSec=5s
+RestartSec=5min
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=full

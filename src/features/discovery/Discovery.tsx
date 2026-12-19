@@ -19,13 +19,13 @@ import "./discovery.css";
 
 type Query = MarketplaceQuery & { subject: string; materialType: string; branch: string; semester: string; page: number };
 
-export function Discovery({ scope }: { scope: Scope }) {
+export function Discovery({ scope, initialSearch = "" }: { scope: Scope; initialSearch?: string }) {
   const national = scope === "EXPLORE";
   const campusMaterials = scope === "CAMPUS_MATERIALS";
   const marketplace = scope === "CAMPUS_MARKETPLACE";
   const { catalog, error: catalogError } = useMarketplaceCatalog(marketplace);
-  const [query, setQuery] = useState<Query>({ q: "", subject: "", materialType: "", branch: "", semester: "", sort: national ? "RELEVANCE" : "NEWEST", page: 0 });
-  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState<Query>({ q: initialSearch, subject: "", materialType: "", branch: "", semester: "", sort: national ? "RELEVANCE" : "NEWEST", page: 0 });
+  const [search, setSearch] = useState(initialSearch);
   const [quickFilter, setQuickFilter] = useState<QuickFilter>();
   const resources = useRef<HTMLElement>(null);
   const [page, setPage] = useState<ListingPage>();

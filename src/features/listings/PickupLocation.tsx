@@ -3,18 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 
-const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+const key = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_PLACES === "true"
+  ? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY : undefined;
 let initialized = false;
 type Location = { address: string; placeId?: string | null };
 
 export function PickupMap({ location, placeId }: { location: string; placeId?: string | null }) {
+  const [show, setShow] = useState(false);
   const query = new URLSearchParams({ api: "1", query: location });
   if (placeId) query.set("query_place_id", placeId);
   const embed = key && placeId
     ? "https://www.google.com/maps/embed/v1/place?" + new URLSearchParams({ key, q: "place_id:" + placeId })
     : "https://maps.google.com/maps?" + new URLSearchParams({ q: location, z: "16", output: "embed" });
   return <div className="stack pickup-map">
-    <iframe title={"Pickup location · " + location} loading="lazy" src={embed} referrerPolicy="strict-origin-when-cross-origin" />
+    {show ? <iframe title={"Pickup location · " + location} loading="lazy" src={embed} referrerPolicy="strict-origin-when-cross-origin" /> :
+      <button type="button" className="secondary" onClick={() => setShow(true)}>Show map</button>}
     <a className="button secondary" href={"https://www.google.com/maps/search/?" + query} target="_blank" rel="noreferrer">Open in Google Maps</a>
   </div>;
 }

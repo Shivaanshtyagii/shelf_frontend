@@ -18,8 +18,10 @@ export function PdfReader({ src, name, close, initialPage = 1 }: {
   </dialog>;
 }
 
-export function PdfPages({ src, initialPage = 1, onOpen }: {
+export function PdfPages({ src, initialPage = 1, onOpen, onMetadata, toolbar, footer }: {
   src: string; initialPage?: number; onOpen?: (page: number) => void;
+  toolbar?: React.ReactNode; footer?: React.ReactNode;
+  onMetadata?: (metadata: { language?: string; pages: number }) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
@@ -33,14 +35,20 @@ export function PdfPages({ src, initialPage = 1, onOpen }: {
       lib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
       task = lib.getDocument({ url: src, isEvalSupported: false });
       const doc = await task.promise;
-      if (active) setPdf(doc);
+      if (!active) return;
+      setPdf(doc);
+      if (onMetadata) {
+        const metadata = await doc.getMetadata().catch(() => null);
+        const language = metadata?.info && "Language" in metadata.info ? metadata.info.Language : undefined;
+        if (active) onMetadata({ pages: doc.numPages, language: typeof language === "string" ? language : undefined });
+      }
     }).catch(cause => {
       if (active) setError(cause?.status === 401 || cause?.status === 403
         ? "Sign in with a verified account to open the full PDF."
         : "This PDF is currently unavailable.");
     });
     return () => { active = false; void task?.destroy(); };
-  }, [src]);
+  }, [src, onMetadata]);
   useEffect(() => {
     if (!pdf) return;
     let active = true;
@@ -70,5 +78,10 @@ export function PdfPages({ src, initialPage = 1, onOpen }: {
     </button>
     <div className="note-pager">{controls}</div>
   </>;
+  if (toolbar) return <><div className="document-stage">
+    {pdf && <span className="document-page-count">Page {number} of {pdf.numPages}</span>}
+    <div className="document-tools">{toolbar}</div>
+    <div className="reader-page">{pageCanvas}</div></div>
+    <div className="document-footer">{footer}{controls}</div></>;
   return <>{controls}<div className="reader-page">{pageCanvas}</div></>;
 }

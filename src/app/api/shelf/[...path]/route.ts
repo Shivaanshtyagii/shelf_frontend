@@ -33,7 +33,7 @@ async function forward(request: Request, { params }: RouteContext<"/api/shelf/[.
       if (response.status >= 500) return problem(503, "Sign-in is temporarily unavailable.");
       const data = response.ok ? await response.json() : null;
       if (typeof data?.token !== "string" || !data.token) {
-        if (!(read && resource === "campus" && (response.ok || response.status === 401))) return problem(401, "Sign in to continue.");
+        if (!(read && (resource === "campus" || /^notes\/[\w-]+(?:\/download)?$/.test(resource)) && (response.ok || response.status === 401))) return problem(401, "Sign in to continue.");
       } else {
         sessionCookies = response.headers.getSetCookie();
         headers.set("Authorization", "Bearer " + data.token);
