@@ -54,3 +54,29 @@
   .back-inbox { display:block; text-decoration:none; font-size:1.4rem; }
   .message-history,.message-composer,.conversation-row { padding:.8rem; }
 }
+
+.chat-search { padding:.75rem 1rem; border-bottom:1px solid var(--line); }
+.chat-search .conversation-row { padding:.7rem 0; }
+.chat-search > p { margin-top:.5rem; color:var(--muted); }
+.chat-receipt { vertical-align:middle; margin-left:.15rem; }
+.chat-receipt[data-status="Read"] { color:#0071d9; }
+.message-outgoing .chat-receipt[data-status="Read"] { color:#78d6ff; }
+.chat-download { display:block; color:inherit; text-decoration:underline; }
+.message-composer { display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; gap:.4rem; }
+.message-composer textarea { min-width:0; width:100%; resize:vertical; }
+.message-composer button { white-space:nowrap; overflow-wrap:normal; }
+.message-composer .chat-tool, .chat-emojis button {
+  display:grid; place-items:center; background:transparent; color:var(--accent);
+  border:0; font-size:1.45rem; padding:0; width:2.25rem; min-height:2.5rem;
+}
+.message-composer .chat-tool:hover, .chat-emojis button:hover { background:var(--soft); }
+.chat-emojis, .chat-file {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.25rem; padding:.5rem 1rem;
+  overflow:auto; max-height:8rem; overflow-wrap:anywhere; border-top:1px solid var(--line);
+}
+.chat-file { justify-content:space-between; font-size:.9rem; }
+@media(max-width:28rem) {
+  .message-composer { padding:.6rem; gap:.2rem; }
+  .message-composer button[type], .message-composer button:last-child { padding-inline:.45rem; }
+  .message-composer .chat-tool { width:2rem; }
+}

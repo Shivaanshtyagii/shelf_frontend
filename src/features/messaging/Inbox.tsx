@@ -1,16 +1,20 @@
 "use client";
 
-import { ConversationPickups } from "./ConversationPickups";
+import { Composer } from "./Composer";
 import Link from "next/link";
 import "./messaging.css";
 import { useEffect, useRef, useState } from "react";
-import { api, message } from "@/lib/api";
+import { api, apiUrl, message } from "@/lib/api";
 
 type Entry = {
   id: number;
   body: string;
   sent_at: string;
   outgoing?: boolean;
+  delivery_id?: number;
+  delivered?: boolean | null;
+  unread?: boolean;
+  filename?: string;
   peer?: string;
   display_name: string;
   peer_name?: string;
@@ -34,24 +38,77 @@ function timestamp(value: string) {
     ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 }
 
-export function Inbox({ to, compact = false, collapsed = false }: { to?: string; compact?: boolean; collapsed?: boolean }) {
-  if (compact) return <Pane to={to} compact collapsed={collapsed} />;
-  return <div className="inbox-layout" data-open={Boolean(to)}>
-    <Pane selected={to} />
-    {to ? <Pane key={to} to={to} /> : <p className="inbox-placeholder">Choose a conversation to read and reply.</p>}
+type Person = { id: string; display_name: string; username: string };
+
+function PeopleSearch({ choose }: { choose: (person: Person) => void }) {
+  const [query, setQuery] = useState("");
+  const [people, setPeople] = useState<Person[]>();
+  const [error, setError] = useState("");
+  const term = query.trim().replace(/^@/, "");
+  useEffect(() => {
+    if (term.length < 2) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      api<Person[]>("/messages/people?q=" + encodeURIComponent(term), { signal: controller.signal })
+        .then(rows => { if (!controller.signal.aborted) setPeople(rows); })
+        .catch(cause => { if (!controller.signal.aborted) setError(message(cause)); });
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [term]);
+
+  return <div className="chat-search">
+    <input type="search" value={query} maxLength={80} placeholder="Search name or @username"
+      aria-label="Search name or username" onChange={event => {
+        if (event.target.value.trim().replace(/^@/, "") !== term) {
+          setPeople(undefined);
+          setError("");
+        }
+        setQuery(event.target.value);
+      }} />
+    {error && <p role="alert">{error}</p>}
+    {people?.length === 0 && <p role="status">No matching members</p>}
+    {people?.map(person => <Link className="conversation-row" key={person.id}
+      href={"/messages?to=" + person.id} onClick={() => {
+        choose(person);
+        setQuery("");
+        setPeople(undefined);
+      }}>
+      <span className="peer-avatar">{initials(person.display_name)}</span>
+      <div><strong>{person.display_name}</strong><p>@{person.username}</p></div>
+    </Link>)}
   </div>;
 }
 
-function Pane({ to, selected, compact, collapsed }: {
+function Receipt({ entry }: { entry: Entry }) {
+  if (!entry.outgoing) return null;
+  const status = entry.delivered ? (entry.unread ? "Delivered" : "Read") : "Sent";
+  return <svg className="chat-receipt" role="img" aria-label={status} data-status={status}
+    width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor"
+    strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
+    <title>{status}</title>
+    <path d="M2 8l4 4 9-10" />
+    {entry.delivered && <path d="M9.5 10.5 11 12l9-10" />}
+  </svg>;
+}
+
+export function Inbox({ to, compact = false, collapsed = false }: { to?: string; compact?: boolean; collapsed?: boolean }) {
+  const [person, setPerson] = useState<Person>();
+  if (compact) return <Pane to={to} compact collapsed={collapsed} />;
+  return <div className="inbox-layout" data-open={Boolean(to)}>
+    <Pane selected={to} choose={setPerson} />
+    {to ? <Pane key={to} to={to} recipient={person?.id === to ? person : undefined} /> : <p className="inbox-placeholder">Choose a conversation to read and reply.</p>}
+  </div>;
+}
+
+function Pane({ to, selected, compact, collapsed, choose, recipient }: {
+  choose?: (person: Person) => void; recipient?: Person;
   to?: string; selected?: string; compact?: boolean; collapsed?: boolean;
 }) {
-  const composer = useRef<HTMLTextAreaElement>(null);
   const path = to ? "/messages/" + encodeURIComponent(to) : "/messages";
   const end = useRef<HTMLDivElement>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
   const [more, setMore] = useState(false);
   const [paging, setPaging] = useState(false);
   const marked = useRef(0);
@@ -64,6 +121,11 @@ function Pane({ to, selected, compact, collapsed }: {
       try {
         const recent = await api<Entry[]>(path, { signal: controller.signal });
         if (controller.signal.aborted) return;
+        const ids = recent.flatMap(entry => entry.delivery_id ? [entry.delivery_id] : []);
+        if (!to && ids.length) {
+          await api("/messages/delivered", { method: "POST", body: { ids }, signal: controller.signal });
+          if (controller.signal.aborted) return;
+        }
         failures = 0;
         setError("");
         if (initial) {
@@ -133,7 +195,7 @@ function Pane({ to, selected, compact, collapsed }: {
   }, [entries[0]?.id, collapsed]);
 
   const total = entries.reduce((sum, entry) => sum + (entry.unread_count ?? 0), 0);
-  const through = entries[0]?.id;
+  const through = entries.find(entry => !entry.outgoing && entry.unread)?.id;
   useEffect(() => {
     if (!to || !through || marked.current >= through || collapsed) return;
     const controller = new AbortController();
@@ -163,7 +225,7 @@ function Pane({ to, selected, compact, collapsed }: {
       window.removeEventListener("online", markRead);
       controller.abort();
     };
-  }, [path, to, through, collapsed]);
+  }, [path, to, through, collapsed, entries]);
 
   async function loadMore() {
     setPaging(true);
@@ -186,10 +248,11 @@ function Pane({ to, selected, compact, collapsed }: {
       {to ? "Earlier messages" : "More conversations"}
     </button>
   );
-  const name = entries[0]?.peer_name || entries.find(entry => !entry.outgoing)?.display_name || "Conversation";
+  const name = entries[0]?.peer_name || entries.find(entry => !entry.outgoing)?.display_name || recipient?.display_name || "Conversation";
   return (
     <section className={to ? "thread-pane" : "conversation-list"}>
       {!to && <header><h1>Messages</h1>{total > 0 && <span className="tag">{total}{more ? "+" : ""} unread</span>}</header>}
+      {choose && <PeopleSearch choose={choose} />}
       {error && <p role="alert">{error}</p>}
       {loading && <p role="status">Loading messages…</p>}
       {to ? (
@@ -216,46 +279,20 @@ function Pane({ to, selected, compact, collapsed }: {
                   key={entry.id}
                 >
                   {compact && <strong>{entry.outgoing ? "You" : entry.display_name}</strong>}
-                  <p>{entry.body}</p>
-                  <time dateTime={entry.sent_at} title={new Date(entry.sent_at).toLocaleString()}>{timestamp(entry.sent_at)}</time>
+                  {entry.body && <p>{entry.body}</p>}
+                  {entry.filename && <a className="chat-download" href={apiUrl("/messages/files/" + entry.id)}>
+                    ↓ {entry.filename}
+                  </a>}
+                  <time dateTime={entry.sent_at} title={new Date(entry.sent_at).toLocaleString()}>{timestamp(entry.sent_at)} <Receipt entry={entry} /></time>
                 </article>
               ))}
             <div ref={end} />
           </div>
-          {!compact && <ConversationPickups peer={to} suggest={text => {
-            const input = composer.current;
-            if (!input) return;
-            input.value = [input.value, text].filter(Boolean).join(" ").slice(0, 2000);
-            input.focus();
-          }} />}
-          <form
-            className="message-composer"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              const form = event.currentTarget;
-              setSending(true);
-              setError("");
-              try {
-                await api(path, {
-                  method: "POST",
-                  body: { body: new FormData(form).get("body") },
-                });
-                form.reset();
-                window.dispatchEvent(new Event("shelf:messages-changed"));
-                const recent = await api<Entry[]>(path);
-                setEntries(previous => mergeEntries(recent, previous, true));
-              } catch (cause) {
-                setError(message(cause));
-              } finally {
-                setSending(false);
-              }
-            }}
-          >
-            <textarea ref={composer} aria-label="Message" rows={1} placeholder="Write a message…" name="body" required maxLength={2000} />
-            <button disabled={sending}>
-              {sending ? "Sending…" : "Send"}
-            </button>
-          </form>
+          <Composer peer={to} compact={compact} sent={() => {
+            window.dispatchEvent(new Event("shelf:messages-changed"));
+            api<Entry[]>(path).then(recent => setEntries(previous => mergeEntries(recent, previous, true)))
+              .catch(cause => setError(message(cause)));
+          }} />
         </>
       ) : (
         <>
@@ -268,8 +305,8 @@ function Pane({ to, selected, compact, collapsed }: {
             >
               <span className="peer-avatar" aria-hidden="true">{initials(entry.display_name)}</span>
               <div>
-                <div className="row split"><strong>{entry.display_name}</strong><time dateTime={entry.sent_at}>{timestamp(entry.sent_at)}</time></div>
-                <p>{entry.body}</p>
+                <div className="row split"><strong>{entry.display_name}</strong><time dateTime={entry.sent_at}>{timestamp(entry.sent_at)} <Receipt entry={entry} /></time></div>
+                <p>{entry.body || entry.filename}</p>
                 {!!entry.unread_count && <small className="tag">{entry.unread_count} unread</small>}
               </div>
             </Link>
