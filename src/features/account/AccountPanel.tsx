@@ -77,9 +77,7 @@ export function AccountPanel() {
       <button type="button" disabled={busy} onClick={() => void send("verify", { token }, "Email verified. You can now access protected actions.")}>Verify email</button>
       <Link href="/account">Return to account</Link>
     </> : member && mode !== "reset" ? <>
-      <Link href="/account/dashboard">Back to dashboard</Link>
-      <h2>{member.displayName}</h2>
-      <p className="muted">{member.email} · {member.verified ? "Email verified" : "Verification pending"}</p>
+      <ProfileEditor key={member.id} member={member}>
       <form key={member.displayName} className="stack" onSubmit={(event) => {
         event.preventDefault();
         void send("me", { displayName: new FormData(event.currentTarget).get("displayName") }, "Profile saved.", "PUT");
@@ -87,7 +85,7 @@ export function AccountPanel() {
         <label>Display name<input name="displayName" required maxLength={80} defaultValue={member.displayName} /></label>
         <button type="submit" disabled={busy}>Save display name</button>
       </form>
-    <ProfileEditor key={member.id} member={member} />
+    </ProfileEditor>
       <div className="row">
         {!member.verified && <button className="secondary" disabled={busy} onClick={() => void send("resend", { email: member.email }, "Check your inbox for the verification link.")}>Resend link</button>}
         <button className="secondary" disabled={busy} onClick={() => void send("logout", undefined, "Signed out.")}>Sign out</button>

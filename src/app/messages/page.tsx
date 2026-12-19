@@ -6,5 +6,6 @@ export default async function Page({
   searchParams: Promise<{ to?: string }>;
 }) {
   const { to } = await searchParams;
-  return <Inbox key={to || "inbox"} to={to} />;
+  const peer = typeof to === "string" && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(to) ? to.toLowerCase() : undefined;
+  return <Inbox to={peer} />;
 }

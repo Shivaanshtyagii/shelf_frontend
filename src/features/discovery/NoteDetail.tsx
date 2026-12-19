@@ -244,15 +244,11 @@ export function NoteDetail({ id }: { id: string }) {
           </article>
         </div>
         <aside className="stack">
-          <section className="panel stack">
+          <section className="panel stack author-card">
             <h2>Uploaded By</h2>
-            <div className="row">
+            <div className="author-identity">
               <ProfileAvatar photoId={null} preview={author.photo} size={52} />
-              <div>
-                <strong>
-                  {author.display_name} {verified}
-                </strong>
-              </div>
+              <strong>{author.display_name} {verified}</strong>
             </div>
             <div className="author-stats">
               {[

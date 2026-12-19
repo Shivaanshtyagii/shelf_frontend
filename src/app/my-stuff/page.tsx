@@ -9,7 +9,7 @@ export default function MyStuffPage() {
   return <section className={styles.page}>
     <Link href="/account/dashboard">← Back to Profile</Link>
     <header className="row split">
-      <h1>My Stuff</h1>
+      <div><h1>My Stuff &amp; Saved Library</h1><p className="muted">Manage your study notes, campus listings and bookmarks.</p></div>
       <Link className="button" href="/upload">+ Create new listing</Link>
     </header>
     <Suspense fallback={<p>Loading listings…</p>}><LibraryListings /></Suspense>

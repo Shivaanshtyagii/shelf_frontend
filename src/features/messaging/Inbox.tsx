@@ -1,5 +1,6 @@
 "use client";
 
+import { ConversationPickups } from "./ConversationPickups";
 import Link from "next/link";
 import "./messaging.css";
 import { useEffect, useRef, useState } from "react";
@@ -12,16 +13,39 @@ type Entry = {
   outgoing?: boolean;
   peer?: string;
   display_name: string;
+  peer_name?: string;
+  unread_count?: number;
 };
 const pageSize = 50;
 
-export function Inbox({
-  to,
-  compact = false,
-}: {
-  to?: string;
-  compact?: boolean;
+function mergeEntries(first: Entry[], second: Entry[], thread: boolean) {
+  const keys = new Set(first.map(entry => thread ? entry.id : entry.peer));
+  return [...first, ...second.filter(entry => !keys.has(thread ? entry.id : entry.peer))]
+    .sort((left, right) => right.id - left.id);
+}
+
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+}
+
+function timestamp(value: string) {
+  const date = new Date(value);
+  return date.toLocaleString(undefined, date.toDateString() === new Date().toDateString()
+    ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
+export function Inbox({ to, compact = false, collapsed = false }: { to?: string; compact?: boolean; collapsed?: boolean }) {
+  if (compact) return <Pane to={to} compact collapsed={collapsed} />;
+  return <div className="inbox-layout" data-open={Boolean(to)}>
+    <Pane selected={to} />
+    {to ? <Pane key={to} to={to} /> : <p className="inbox-placeholder">Choose a conversation to read and reply.</p>}
+  </div>;
+}
+
+function Pane({ to, selected, compact, collapsed }: {
+  to?: string; selected?: string; compact?: boolean; collapsed?: boolean;
 }) {
+  const composer = useRef<HTMLTextAreaElement>(null);
   const path = to ? "/messages/" + encodeURIComponent(to) : "/messages";
   const end = useRef<HTMLDivElement>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -30,8 +54,10 @@ export function Inbox({
   const [sending, setSending] = useState(false);
   const [more, setMore] = useState(false);
   const [paging, setPaging] = useState(false);
+  const marked = useRef(0);
 
   useEffect(() => {
+    if (collapsed) return;
     const controller = new AbortController();
     let failures = 0;
     async function refresh(initial: boolean) {
@@ -44,15 +70,11 @@ export function Inbox({
           setEntries(recent);
           setMore(recent.length === pageSize);
         } else {
-          setEntries((previous) => {
-            const keys = new Set(
-              recent.map((item) => (to ? item.id : item.peer)),
-            );
-            return [
-              ...recent,
-              ...previous.filter((item) => !keys.has(to ? item.id : item.peer)),
-            ];
-          });
+          setEntries(previous => mergeEntries(recent, previous, Boolean(to)));
+        }
+        if (!to && recent.length < pageSize) {
+          const count = recent.reduce((sum, entry) => sum + (entry.unread_count ?? 0), 0);
+          window.dispatchEvent(new CustomEvent("shelf:inbox-count", { detail: count }));
         }
         return true;
       } catch (cause) {
@@ -92,8 +114,10 @@ export function Inbox({
     window.addEventListener("online", restart);
     window.addEventListener("pointerdown", resume);
     window.addEventListener("keydown", resume);
+    if (!to) window.addEventListener("shelf:messages-changed", restart);
     void poll();
     return () => {
+      window.removeEventListener("shelf:messages-changed", restart);
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", restart);
       window.removeEventListener("online", restart);
@@ -101,12 +125,45 @@ export function Inbox({
       window.removeEventListener("keydown", resume);
       controller.abort();
     };
-  }, [path, to]);
+  }, [path, to, collapsed]);
 
   useEffect(() => {
     const history = end.current?.parentElement;
-    if (compact && history) history.scrollTop = history.scrollHeight;
-  }, [entries[0]?.id, compact]);
+    if (!collapsed && history) history.scrollTop = history.scrollHeight;
+  }, [entries[0]?.id, collapsed]);
+
+  const total = entries.reduce((sum, entry) => sum + (entry.unread_count ?? 0), 0);
+  const through = entries[0]?.id;
+  useEffect(() => {
+    if (!to || !through || marked.current >= through || collapsed) return;
+    const controller = new AbortController();
+    let running = false;
+
+    async function markRead() {
+      if (running || document.hidden || !navigator.onLine || !through || marked.current >= through) return;
+      running = true;
+      try {
+        await api(path + "/read?through=" + through, { method: "POST", signal: controller.signal });
+        if (!controller.signal.aborted) {
+          marked.current = through;
+          window.dispatchEvent(new Event("shelf:messages-changed"));
+        }
+      } catch (cause) {
+        if (!controller.signal.aborted) setError(message(cause));
+      } finally {
+        running = false;
+      }
+    }
+
+    document.addEventListener("visibilitychange", markRead);
+    window.addEventListener("online", markRead);
+    void markRead();
+    return () => {
+      document.removeEventListener("visibilitychange", markRead);
+      window.removeEventListener("online", markRead);
+      controller.abort();
+    };
+  }, [path, to, through, collapsed]);
 
   async function loadMore() {
     setPaging(true);
@@ -115,15 +172,7 @@ export function Inbox({
         ? "before=" + entries.at(-1)?.id
         : "offset=" + entries.length;
       const page = await api<Entry[]>(path + "?" + query);
-      setEntries((previous) => {
-        const keys = new Set(
-          previous.map((item) => (to ? item.id : item.peer)),
-        );
-        return [
-          ...previous,
-          ...page.filter((item) => !keys.has(to ? item.id : item.peer)),
-        ];
-      });
+      setEntries(previous => mergeEntries(previous, page, Boolean(to)));
       setMore(page.length === pageSize);
     } catch (cause) {
       setError(message(cause));
@@ -137,22 +186,19 @@ export function Inbox({
       {to ? "Earlier messages" : "More conversations"}
     </button>
   );
+  const name = entries[0]?.peer_name || entries.find(entry => !entry.outgoing)?.display_name || "Conversation";
   return (
-    <section className="stack">
-      {!compact && <h1>Messages</h1>}
+    <section className={to ? "thread-pane" : "conversation-list"}>
+      {!to && <header><h1>Messages</h1>{total > 0 && <span className="tag">{total}{more ? "+" : ""} unread</span>}</header>}
       {error && <p role="alert">{error}</p>}
       {loading && <p role="status">Loading messages…</p>}
       {to ? (
         <>
-          {!compact && (
-            <>
-              <Link href="/messages">← Inbox</Link>
-              <h2>
-                {entries.find((entry) => !entry.outgoing)?.display_name ||
-                  "Conversation"}
-              </h2>
-            </>
-          )}
+          {!compact && <header>
+            <Link className="back-inbox" href="/messages" aria-label="Back to inbox">←</Link>
+            <span className="peer-avatar" aria-hidden="true">{initials(name)}</span>
+            <h2>{name}</h2>
+          </header>}
           <div
             className="message-history"
             role="log"
@@ -169,15 +215,21 @@ export function Inbox({
                   }
                   key={entry.id}
                 >
-                  <strong>{entry.outgoing ? "You" : entry.display_name}</strong>
+                  {compact && <strong>{entry.outgoing ? "You" : entry.display_name}</strong>}
                   <p>{entry.body}</p>
-                  <small>{new Date(entry.sent_at).toLocaleString()}</small>
+                  <time dateTime={entry.sent_at} title={new Date(entry.sent_at).toLocaleString()}>{timestamp(entry.sent_at)}</time>
                 </article>
               ))}
             <div ref={end} />
           </div>
+          {!compact && <ConversationPickups peer={to} suggest={text => {
+            const input = composer.current;
+            if (!input) return;
+            input.value = [input.value, text].filter(Boolean).join(" ").slice(0, 2000);
+            input.focus();
+          }} />}
           <form
-            className="stack"
+            className="message-composer"
             onSubmit={async (event) => {
               event.preventDefault();
               const form = event.currentTarget;
@@ -189,13 +241,9 @@ export function Inbox({
                   body: { body: new FormData(form).get("body") },
                 });
                 form.reset();
+                window.dispatchEvent(new Event("shelf:messages-changed"));
                 const recent = await api<Entry[]>(path);
-                setEntries((previous) => [
-                  ...recent,
-                  ...previous.filter(
-                    (item) => item.id < (recent.at(-1)?.id ?? 0),
-                  ),
-                ]);
+                setEntries(previous => mergeEntries(recent, previous, true));
               } catch (cause) {
                 setError(message(cause));
               } finally {
@@ -203,12 +251,9 @@ export function Inbox({
               }
             }}
           >
-            <label>
-              Message
-              <textarea name="body" required maxLength={2000} />
-            </label>
+            <textarea ref={composer} aria-label="Message" rows={1} placeholder="Write a message…" name="body" required maxLength={2000} />
             <button disabled={sending}>
-              {sending ? "Sending…" : "Send message"}
+              {sending ? "Sending…" : "Send"}
             </button>
           </form>
         </>
@@ -216,12 +261,17 @@ export function Inbox({
         <>
           {entries.map((entry) => (
             <Link
-              className="panel"
+              className="conversation-row"
+              aria-current={entry.peer === selected ? "page" : undefined}
               key={entry.peer}
               href={"/messages?to=" + entry.peer}
             >
-              <strong>{entry.display_name}</strong>
-              <p>{entry.body}</p>
+              <span className="peer-avatar" aria-hidden="true">{initials(entry.display_name)}</span>
+              <div>
+                <div className="row split"><strong>{entry.display_name}</strong><time dateTime={entry.sent_at}>{timestamp(entry.sent_at)}</time></div>
+                <p>{entry.body}</p>
+                {!!entry.unread_count && <small className="tag">{entry.unread_count} unread</small>}
+              </div>
             </Link>
           ))}
           {!entries.length && !loading && !error && (

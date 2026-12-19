@@ -8,8 +8,6 @@ const sections = [
   { href: "/", label: "Explore" },
   { href: "/college", label: "Your College" },
   { href: "/campus-marketplace", label: "Campus Marketplace" },
-  { href: "/upload", label: "Upload / Scan" },
-  { href: "/messages", label: "Messages" },
 ];
 
 export function Navigation({ account }: { account: React.ReactNode }) {
@@ -23,7 +21,10 @@ export function Navigation({ account }: { account: React.ReactNode }) {
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
           ))}
         </nav>}
-        {account}
+        <div className="header-actions">
+          <Link className="button" href="/upload" title="Upload or scan" aria-current={path === "/upload" ? "page" : undefined}>＋ Upload</Link>
+          {account}
+        </div>
       </div>
     </header>
   );
