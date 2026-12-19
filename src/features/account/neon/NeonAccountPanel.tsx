@@ -83,10 +83,8 @@ export function NeonAccountPanel() {
 
   if (loading) return <Feedback>Loading your account…</Feedback>;
   if (member && mode === "login" && !verificationEmail) return <section className="panel stack">
-    <Link href="/account/dashboard">Back to dashboard</Link>
-    <h2>{member.displayName}</h2>
-    <p>{member.email} · {member.verified ? "Email verified" : "Verification pending"}</p>
-    <form className="stack" onSubmit={(event) => {
+    <ProfileEditor key={member.id} member={member}>
+      <form className="stack" onSubmit={(event) => {
       event.preventDefault();
       const displayName = new FormData(event.currentTarget).get("displayName");
       void perform(async () => {
@@ -97,7 +95,7 @@ export function NeonAccountPanel() {
       <label>Display name<input name="displayName" defaultValue={member.displayName} required maxLength={80} /></label>
       <button disabled={busy}>Save display name</button>
     </form>
-    <ProfileEditor key={member.id} member={member} />
+    </ProfileEditor>
     {!member.verified && <button disabled={busy} onClick={() => void perform(async () => {
       check(await neonClient.emailOtp.sendVerificationOtp({ email: member.email, type: "email-verification" }));
       setVerificationEmail(member.email);

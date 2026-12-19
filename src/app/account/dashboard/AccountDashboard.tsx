@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, message } from "@/lib/api";
+import { useLibraryCounts } from "@/features/library/useLibraryCounts";
 import { MyStuff } from "@/features/library/MyStuff";
 import { Feedback } from "@/ui/Feedback";
 import type { Member } from "@/features/account/model";
 import { neonAuthEnabled } from "@/features/account/neon/config";
-import { DashboardPortrait } from "@/features/account/profile/DashboardPortrait";
+import { ProfilePhotoEditor } from "@/features/account/profile/ProfilePhotoEditor";
 import { usePersonalProfile } from "@/features/account/profile/usePersonalProfile";
 import { currentMember } from "@/features/account/session";
 import styles from "@/features/account/dashboard.module.css";
@@ -34,6 +35,7 @@ export function AccountDashboard() {
 }
 
 function MemberDashboard({ member }: { member: Member }) {
+  const counts = useLibraryCounts();
   const verification = useCollegeVerification();
   const { profile, error } = usePersonalProfile();
   const [signingOut, setSigningOut] = useState(false);
@@ -59,10 +61,14 @@ function MemberDashboard({ member }: { member: Member }) {
     <header className={styles.banner}><h1>Account dashboard</h1></header>
     <div className={styles.body}>
       <section className={styles.identity} aria-label="Profile">
-        <DashboardPortrait photoId={member.photoAssetId} name={member.displayName} />
+        <ProfilePhotoEditor member={member} compact />
         <div>
           <div className={styles.name}><h2>{member.displayName}</h2>
             <span className={styles.badge}>{member.verified ? "✓ Email verified" : "Verification pending"}</span>
+          </div>
+          <div className="row">
+            {counts && <span><strong>{counts.followers}</strong> followers · <strong>{counts.following}</strong> following</span>}
+            <Link href="/messages">Messages</Link>
           </div>
           <CollegeVerificationControl state={verification.state} />
           <p>{[programme, profile?.collegeName].filter(Boolean).join(" • ")}</p>
@@ -95,7 +101,7 @@ function MemberDashboard({ member }: { member: Member }) {
               <Detail label="Phone number" value={profile.mobileNumber} copy />
             </dl>
           </section>}
-          <MyStuff className={styles.card} />
+          <MyStuff counts={counts} className={styles.card} />
         </div>
       </div>
       <div className="row">

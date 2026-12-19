@@ -71,7 +71,7 @@ export function MessageButton({
               </button>
             </header>
             <div hidden={collapsed}>
-              <Inbox key={recipient} to={recipient} compact />
+              <Inbox key={recipient} to={recipient} compact collapsed={collapsed} />
             </div>
           </section>,
           document.body,

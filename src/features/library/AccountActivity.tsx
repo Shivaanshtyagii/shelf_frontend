@@ -1,58 +1,37 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, message } from "@/lib/api";
 import { statusLabel } from "@/lib/format";
 import type { Appeal, Report } from "@/features/moderation/model";
-import type { Pickup } from "@/features/pickup/model";
 import { Feedback } from "@/ui/Feedback";
 import { PickupPanel } from "@/features/pickup/PickupPanel";
+import { usePickups } from "@/features/pickup/usePickups";
 
 type Activity = { reports: Report[]; appeals: Appeal[] };
-type Library = { pickup: Pickup[]; activity: Activity };
-
 export function AccountActivity({ memberId }: { memberId: string }) {
-  const [library, setLibrary] = useState<Library>();
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; error: boolean }>();
-
-  const refresh = useCallback(async (signal?: AbortSignal) => {
-    const options = { signal };
-    const [pickup, activity] = await Promise.all([
-      api<Pickup[]>("/pickup", options),
-      api<Activity>("/moderation/mine", options),
-    ]);
-    if (!signal?.aborted) setLibrary({ pickup, activity });
-  }, []);
+  const [activity, setActivity] = useState<Activity>();
+  const [error, setError] = useState("");
+  const { records, busy, error: pickupError, change } = usePickups();
 
   useEffect(() => {
     const abort = new AbortController();
-    refresh(abort.signal).catch((error: unknown) => { if (!abort.signal.aborted) setNotice({ text: message(error), error: true }); });
+    api<Activity>("/moderation/mine", { signal: abort.signal })
+      .then(result => { if (!abort.signal.aborted) setActivity(result); })
+      .catch(cause => { if (!abort.signal.aborted) setError(message(cause)); });
     return () => abort.abort();
-  }, [refresh]);
+  }, []);
 
-  async function mutate(path: string, body: unknown, text: string) {
-    setBusy(true);
-    setNotice(undefined);
-    try {
-      await api(path, { method: "POST", body });
-      await refresh();
-      setNotice({ text, error: false });
-    } catch (error) { setNotice({ text: message(error), error: true }); }
-    finally { setBusy(false); }
-  }
-
-  if (!library) return notice ? <Feedback error>{notice.text}</Feedback> : null;
   return <>
-    {notice && <Feedback error={notice.error}>{notice.text}</Feedback>}
-    {library.pickup.length > 0 && <PickupPanel records={library.pickup} memberId={memberId} busy={busy}
-      change={(pickup, status, meetingLocation, meetingTime) => void mutate("/pickup/" + pickup.id,
-        { status, meetingLocation, meetingTime }, "Pickup updated.")} />}
-    {(library.activity.reports.length > 0 || library.activity.appeals.length > 0) && <section className="panel stack">
+    {pickupError && <Feedback error>{pickupError}</Feedback>}
+    {records && <PickupPanel records={records} memberId={memberId} busy={busy} change={change} />}
+    {error && <Feedback error>{error}</Feedback>}
+    {activity && <section className="panel stack">
       <h2>Reports and appeals</h2>
-      {library.activity.reports.map((report) => <div className="activity-row" key={report.id}><strong>Report · {statusLabel(report.status)}</strong>
+      {!activity.reports.length && !activity.appeals.length && <p className="muted">You have no reports or appeals.</p>}
+      {activity.reports.map((report) => <div className="activity-row" key={report.id}><strong>Report · {statusLabel(report.status)}</strong>
         <p>{report.reason}</p>{report.response && <p className="muted">{report.response}</p>}</div>)}
-      {library.activity.appeals.map((appeal) => <div className="activity-row" key={appeal.id}><strong>Appeal · {statusLabel(appeal.status)}</strong>
+      {activity.appeals.map((appeal) => <div className="activity-row" key={appeal.id}><strong>Appeal · {statusLabel(appeal.status)}</strong>
         <p>{appeal.reason}</p>{appeal.response && <p className="muted">{appeal.response}</p>}</div>)}
     </section>}
   </>;

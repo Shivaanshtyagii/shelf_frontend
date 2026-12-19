@@ -47,3 +47,7 @@ button.avatar:hover { background: var(--soft); }
 .photoContent { display: grid; gap: 1rem; padding: 1.25rem; }
 .photoHeading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .photoContent > :is(img, svg) { width: min(100%, 20rem); height: auto; justify-self: center; border-radius: .5rem; }
+.portrait { position:relative; width:fit-content; line-height:0; }
+.camera { position:absolute; right:0; bottom:0; display:grid; place-items:center; width:2.15rem; height:2.15rem; min-height:0; padding:0; border-radius:50%; border:2px solid white; color:white; background:var(--accent); }
+.camera:hover { background:var(--accent-hover); }
+:global(.photo-editor) .avatar { margin:0; }

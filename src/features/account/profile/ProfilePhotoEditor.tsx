@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
 import { uploadAsset } from "@/lib/upload-asset";
 import { UploadProgress } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
 import type { Member } from "../model";
 import { profilePhotoChanged } from "../session";
-import { ProfileAvatar } from "./ProfileAvatar";
+import { DashboardPortrait } from "./DashboardPortrait";
 
 async function preparePhoto(file: File) {
   const bitmap = await createImageBitmap(file);
@@ -27,7 +27,9 @@ async function preparePhoto(file: File) {
   }
 }
 
-export function ProfilePhotoEditor({ member }: { member: Member }) {
+export function ProfilePhotoEditor({ member, compact = false }: { member: Member; compact?: boolean }) {
+  const picker = useRef<HTMLInputElement>(null);
+  const choose = () => picker.current?.click();
   const [photoId, setPhotoId] = useState(member.photoAssetId);
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();
@@ -63,10 +65,11 @@ export function ProfilePhotoEditor({ member }: { member: Member }) {
     } finally { setSaving(false); setPercent(undefined); }
   }
 
-  return <form className="stack" onSubmit={save}>
-    <label htmlFor="profile-photo">Profile photo</label>
-    <ProfileAvatar photoId={photoId} preview={preview} size={72} />
-    <input id="profile-photo" type="file" accept="image/jpeg,image/png" disabled={saving || !member.verified}
+  return <form className={compact ? "dashboard-photo" : "panel stack photo-editor"} id="profile-picture" onSubmit={save}>
+    <DashboardPortrait photoId={photoId} name={member.displayName} preview={preview} onChange={choose} disabled={saving || !member.verified} />
+    {!compact && <><h2>{member.displayName}</h2>
+    <button type="button" className="secondary" onClick={choose} disabled={saving || !member.verified} aria-describedby="profile-photo-help">Change photo</button></>}
+    <input ref={picker} hidden aria-label="Profile photo" id="profile-photo" type="file" accept="image/jpeg,image/png" disabled={saving || !member.verified}
       aria-describedby="profile-photo-help" onChange={event => {
         const selected = event.target.files?.[0];
         setNotice(undefined);
@@ -76,8 +79,13 @@ export function ProfilePhotoEditor({ member }: { member: Member }) {
           setNotice({ text: "Choose a JPEG or PNG photo up to 8 MB.", error: true });
         } else setFile(selected);
       }} />
-    <small id="profile-photo-help">{member.verified ? "JPEG or PNG, up to 8 MB." : "Verify your email to upload a photo."}</small>
-    <button disabled={!file || saving}>{saving ? "Saving photo…" : "Save photo"}</button>
+    <small hidden={compact && member.verified} id="profile-photo-help">{member.verified ? "JPEG or PNG, up to 8 MB." : "Verify your email to upload a photo."}</small>
+    {file && <button disabled={saving}>{saving ? "Saving photo…" : "Save photo"}</button>}
+    {file && <button className="secondary" type="button" disabled={saving} onClick={() => {
+      setFile(undefined);
+      if (picker.current) picker.current.value = "";
+      setNotice(undefined);
+    }}>Cancel</button>}
     {saving && <UploadProgress label={percent === undefined || percent === 100 ? "Preparing or saving photo…" : "Uploading photo…"} percent={percent === 100 ? undefined : percent} />}
     {notice && <Feedback error={notice.error}>{notice.text}</Feedback>}
   </form>;

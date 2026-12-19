@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-type Counts = { published: number; drafts: number; pending: number };
+type Counts = { published: number; drafts: number; pending: number; saved: number; views: number; followers: number; following: number };
 
 export function useLibraryCounts(revision = 0) {
   const [counts, setCounts] = useState<Counts>();
