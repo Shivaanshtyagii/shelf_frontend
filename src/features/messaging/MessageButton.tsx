@@ -49,7 +49,7 @@ export function MessageButton({
             }}
           >
             <header>
-              <strong>{name}</strong>
+              <Link className="chat-profile-link" href={"/members/" + recipient} onClick={close}><strong>{name}</strong></Link>
               <Link
                 href={"/messages?to=" + recipient}
                 aria-label="Open in inbox"

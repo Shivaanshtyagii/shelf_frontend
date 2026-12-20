@@ -1,5 +1,6 @@
 "use client";
 
+import { PeerAvatar } from "./PeerAvatar";
 import { Composer } from "./Composer";
 import Link from "next/link";
 import "./messaging.css";
@@ -18,6 +19,8 @@ type Entry = {
   peer?: string;
   display_name: string;
   peer_name?: string;
+  peer_photo_asset_id?: string | null;
+  photo_asset_id?: string | null;
   unread_count?: number;
 };
 const pageSize = 50;
@@ -28,17 +31,13 @@ function mergeEntries(first: Entry[], second: Entry[], thread: boolean) {
     .sort((left, right) => right.id - left.id);
 }
 
-function initials(name: string) {
-  return name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
-}
-
 function timestamp(value: string) {
   const date = new Date(value);
   return date.toLocaleString(undefined, date.toDateString() === new Date().toDateString()
     ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 }
 
-type Person = { id: string; display_name: string; username: string };
+type Person = { id: string; display_name: string; username: string; photo_asset_id?: string | null };
 
 function PeopleSearch({ choose }: { choose: (person: Person) => void }) {
   const [query, setQuery] = useState("");
@@ -73,7 +72,7 @@ function PeopleSearch({ choose }: { choose: (person: Person) => void }) {
         setQuery("");
         setPeople(undefined);
       }}>
-      <span className="peer-avatar">{initials(person.display_name)}</span>
+      <PeerAvatar name={person.display_name} peer={person.id} photo={person.photo_asset_id} lazy />
       <div><strong>{person.display_name}</strong><p>@{person.username}</p></div>
     </Link>)}
   </div>;
@@ -259,8 +258,10 @@ function Pane({ to, selected, compact, collapsed, choose, recipient }: {
         <>
           {!compact && <header>
             <Link className="back-inbox" href="/messages" aria-label="Back to inbox">←</Link>
-            <span className="peer-avatar" aria-hidden="true">{initials(name)}</span>
-            <h2>{name}</h2>
+            <PeerAvatar name={name} peer={to} photo={entries[0] ? entries[0].peer_photo_asset_id : recipient?.photo_asset_id} enlarge />
+            <Link className="chat-profile-link" href={"/members/" + to}>
+              <h2>{name}</h2>
+            </Link>
           </header>}
           <div
             className="message-history"
@@ -303,7 +304,7 @@ function Pane({ to, selected, compact, collapsed, choose, recipient }: {
               key={entry.peer}
               href={"/messages?to=" + entry.peer}
             >
-              <span className="peer-avatar" aria-hidden="true">{initials(entry.display_name)}</span>
+              <PeerAvatar name={entry.display_name} peer={entry.peer} photo={entry.photo_asset_id} lazy />
               <div>
                 <div className="row split"><strong>{entry.display_name}</strong><time dateTime={entry.sent_at}>{timestamp(entry.sent_at)} <Receipt entry={entry} /></time></div>
                 <p>{entry.body || entry.filename}</p>

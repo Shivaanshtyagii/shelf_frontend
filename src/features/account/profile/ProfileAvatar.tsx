@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { apiUrl } from "@/lib/api";
 
-export function ProfileAvatar({ photoId, preview, size = 40 }: {
-  photoId: string | null; preview?: string; size?: number;
+export function ProfileAvatar({ photoId, preview, size = 40, fallback, loading }: {
+  photoId: string | null; preview?: string; size?: number; fallback?: ReactNode; loading?: "lazy" | "eager";
 }) {
   const src = preview || (photoId && apiUrl("/account/profile/photo/" + photoId));
   const [failed, setFailed] = useState<string>();
   if (src && src !== failed) {
-    return <img className="profile-avatar" width={size} height={size} src={src} alt="" onError={() => setFailed(src)} />;
+    return <img className="profile-avatar" width={size} height={size} src={src} alt="" loading={loading} onError={() => setFailed(src)} />;
   }
+  if (fallback !== undefined) return fallback;
   return <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
     <circle cx="20" cy="20" r="20" fill="var(--soft)" />
     <circle cx="20" cy="15" r="7" fill="currentColor" />
