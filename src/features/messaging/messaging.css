@@ -25,7 +25,9 @@
 .conversation-row:hover, .conversation-row[aria-current] { background:var(--soft); }
 .conversation-row[aria-current] { box-shadow:inset 3px 0 var(--accent); }
 .conversation-row p { color:var(--muted); font-size:.9rem; margin:.3rem 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.peer-avatar { display:grid; place-items:center; background:var(--accent); color:white; border-radius:50%; width:2.7rem; height:2.7rem; flex:none; font-weight:650; }
+.peer-avatar > .profile-avatar { width:100%; height:100%; }
+.peer-avatar { overflow:hidden; display:grid; place-items:center; background:var(--accent); color:white; border-radius:50%; width:2.7rem; height:2.7rem; flex:none; font-weight:650; }
+button.peer-avatar-preview { min-height:0; padding:0; border:0; align-self:center; cursor:zoom-in; }
 .inbox-placeholder { place-self:center; color:var(--muted); }
 .thread-pane { display:flex; flex-direction:column; min-width:0; }
 .thread-pane > :is(p,small), .conversation-list > :is(p,button) { margin:.75rem; }
@@ -80,3 +82,7 @@
   .message-composer button[type], .message-composer button:last-child { padding-inline:.45rem; }
   .message-composer .chat-tool { width:2rem; }
 }
+
+.chat-profile-link { display:flex; align-items:center; gap:.8rem; min-width:0; color:inherit; text-decoration:none; }
+.chat-profile-link:hover, .chat-profile-link:focus-visible { text-decoration:underline; }
+.chat-dock header .chat-profile-link { flex:1; min-width:0; overflow-wrap:anywhere; }
