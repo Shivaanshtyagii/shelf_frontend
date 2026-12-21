@@ -1,0 +1,15 @@
+.page { max-width: 54rem; margin-inline: auto; padding-block: 1.5rem 3rem; }
+.toolbar, .controls { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
+.toolbar label { flex: 1 1 14rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.card { min-width: 0; overflow-wrap: anywhere; }
+.section { display: grid; gap: 1rem; }
+.notes { white-space: pre-wrap; }
+.danger { border: 1px solid currentColor; color: #9b2323; background: transparent; }
+.danger:is(:hover, :focus-visible) { background: #fff1f1; }
+.danger:disabled { opacity: .55; }
+.confirm { border-inline-start: 3px solid #9b2323; padding: .8rem; background: #fff3f3; }
+@media (max-width: 32rem) {
+  .controls > button, .toolbar > button { flex: 1 1 auto; }
+  .page { padding-block-start: .75rem; }
+}
