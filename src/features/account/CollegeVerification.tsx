@@ -8,9 +8,16 @@ import { UploadProgress } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
 
 const endpoint = "/account/college-verification";
-const proofEnabled = process.env.NEXT_PUBLIC_ENABLE_COLLEGE_VISION === "true";
 const changed = "shelf:college-verification";
-export type CollegeStatus = { code: string | null; college: string | null; status: string; method: string | null; reason: string | null; suggestedEmail: string | null };
+export type CollegeStatus = {
+  code: string | null;
+  college: string | null;
+  status: string;
+  method: string | null;
+  reason: string | null;
+  suggestedEmail: string | null;
+  studentIdAvailable: boolean;
+};
 
 export function useCollegeVerification() {
   const [state, setState] = useState<CollegeStatus>();
@@ -38,7 +45,7 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
   state?: CollegeStatus; reset?: boolean; label?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [method, setMethod] = useState<"email" | "proof">("email");
+  const [selectedMethod, setMethod] = useState<"email" | "proof">("email");
   const [sent, setSent] = useState(false);
   const [percent, setPercent] = useState<number>();
   const [busy, setBusy] = useState(false);
@@ -46,6 +53,15 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
   if (!state) return null;
   if (!state.code) return <Link href="/account">Select your college in Edit profile</Link>;
   const verified = state.status === "VERIFIED";
+  const proofAvailable = state.studentIdAvailable;
+  const method = proofAvailable ? selectedMethod : "email";
+
+  function openVerification(method: "email" | "proof") {
+    setMethod(method);
+    setNotice("");
+    dialog.current?.showModal();
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     event.stopPropagation();
@@ -70,16 +86,20 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
   }
   return <>
     {verified && <span className="tag">✓ Verified Student</span>}
-    {(!verified || reset) && <button type="button" className="secondary" onClick={() => { setNotice(""); dialog.current?.showModal(); }}>
+    {(!verified || reset) && <button type="button" className="secondary" onClick={() => {
+      openVerification(!verified && proofAvailable && !state.suggestedEmail ? "proof" : "email");
+    }}>
         {verified ? "Reset verification" : label}</button>}
-    {proofEnabled && reset && !verified && <button type="button" className="secondary" onClick={() => {
-      setMethod("proof"); setNotice(""); dialog.current?.showModal();
-    }}>Upload college ID card</button>}
+    {proofAvailable && reset && !verified && <button type="button" className="secondary" onClick={() => openVerification("proof")}>
+      Upload college ID card</button>}
     {state.status === "REJECTED" && <Feedback error>{state.reason || "Proof rejected. Try again with current enrollment proof."}</Feedback>}
     {createPortal(<dialog ref={dialog} className="panel verification-dialog" aria-label="College verification">
       <div className="row split"><h2>{verified ? "Reset verification?" : "Verify your college"}</h2>
         <button className="secondary" type="button" onClick={() => dialog.current?.close()}>Close</button></div>
       <p>{state.college}</p>
+      {!verified && proofAvailable && !state.suggestedEmail && <p>
+        If your college uses Gmail or another personal email provider, verify with your student ID.
+      </p>}
       <form className="stack" onSubmit={submit}>
         {verified ? <p>You’ll need to verify again before publishing campus listings.</p> : method === "email" ? sent ?
           <label key="otp">Six-digit code<input name="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required /></label> :
@@ -89,8 +109,9 @@ export function CollegeVerificationControl({ state, reset = false, label = "Veri
         <button disabled={busy}>{busy ? "Checking…" : verified ? "Confirm reset" : method === "proof" ? "Submit proof" : sent ? "Confirm code" : "Send code"}</button>
       </form>
       {busy && !verified && method === "proof" && <UploadProgress label={percent === 100 ? "Checking your ID…" : "Uploading college ID…"} percent={percent === 100 ? undefined : percent} />}
-      {proofEnabled && !verified && <button type="button" className="text-button" disabled={busy} onClick={() => { setMethod(method === "email" ? "proof" : "email"); setNotice(""); }}>
+      {proofAvailable && !verified && <button type="button" className="text-button" disabled={busy} onClick={() => { setMethod(method === "email" ? "proof" : "email"); setNotice(""); }}>
         {method === "email" ? "Upload college ID card" : "Use college email"}</button>}
+      {!verified && !proofAvailable && <p>Student ID verification is currently unavailable.</p>}
       {sent && method === "email" && <button className="text-button" disabled={busy} onClick={() => setSent(false)}>Request another code</button>}
       {notice && <Feedback>{notice}</Feedback>}
     </dialog>, document.body)}
