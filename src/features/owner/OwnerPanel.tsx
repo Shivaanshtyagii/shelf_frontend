@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, message } from "@/lib/api";
 import { Feedback } from "@/ui/Feedback";
 import styles from "./owner.module.css";
@@ -47,6 +47,8 @@ function Workspace({ revoke }: { revoke: () => void }) {
   const [editor, setEditor] = useState<Editor>();
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
+  const editorHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (editor) editorHeading.current?.focus(); }, [editor]);
   const ownerId = owner?.id;
   useEffect(() => {
     const controller = new AbortController();
@@ -187,15 +189,15 @@ function Workspace({ revoke }: { revoke: () => void }) {
     {!editor && error && <Feedback error>{error}</Feedback>}
     {notice && <Feedback>{notice}</Feedback>}
     {editor && <section className="panel" aria-labelledby="owner-editor-title">
-      <h2 id="owner-editor-title">{editorTitle}</h2>
+      <h2 id="owner-editor-title" ref={editorHeading} tabIndex={-1}>{editorTitle}</h2>
       <form key={editor.kind + ("user" in editor ? editor.user.id : editor.listing.id)} className="stack" onSubmit={save}>
         {editor.kind === "edit-user" && <>
           <label>Display name<input name="displayName" defaultValue={editor.user.displayName} required maxLength={80} /></label>
           <label>Username<input name="username" defaultValue={editor.user.username} required maxLength={80} autoCapitalize="none" spellCheck={false} /></label>
         </>}
         {editor.kind === "edit-listing" && <>
-          <label>Title<input name="title" defaultValue={editor.listing.title} required maxLength={160} /></label>
-          <label>Description<textarea name="description" defaultValue={editor.listing.description} required maxLength={4000} rows={5} /></label>
+          <label>Title<input name="title" defaultValue={editor.listing.title} required maxLength={120} /></label>
+          <label>Description<textarea name="description" defaultValue={editor.listing.description} required maxLength={2000} rows={5} /></label>
         </>}
         {isRemoval && <div className={styles.confirm}>
           <p>{editor.kind === "remove-user"
