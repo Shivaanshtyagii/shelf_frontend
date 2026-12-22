@@ -68,6 +68,7 @@ function MemberDashboard({ member }: { member: Member }) {
           </div>
           <div className="row">
             {counts && <span><strong>{counts.followers}</strong> followers · <strong>{counts.following}</strong> following</span>}
+            <Link href={"/members/" + member.id}>View public profile</Link>
             <Link href="/messages">Messages</Link>
           </div>
           <CollegeVerificationControl state={verification.state} />

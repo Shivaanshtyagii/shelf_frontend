@@ -258,8 +258,8 @@ function Pane({ to, selected, compact, collapsed, choose, recipient }: {
         <>
           {!compact && <header>
             <Link className="back-inbox" href="/messages" aria-label="Back to inbox">←</Link>
-            <PeerAvatar name={name} peer={to} photo={entries[0] ? entries[0].peer_photo_asset_id : recipient?.photo_asset_id} enlarge />
-            <Link className="chat-profile-link" href={"/members/" + to}>
+            <Link className="chat-profile-link row" href={"/members/" + to}>
+              <PeerAvatar name={name} peer={to} photo={entries[0] ? entries[0].peer_photo_asset_id : recipient?.photo_asset_id} />
               <h2>{name}</h2>
             </Link>
           </header>}
