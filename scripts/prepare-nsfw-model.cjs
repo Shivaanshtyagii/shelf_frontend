@@ -1,0 +1,11 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const source = path.join(root, "node_modules/nsfwjs/dist/models/mobilenet_v2");
+const target = path.join(root, "public/models/nsfw");
+fs.mkdirSync(target, { recursive: true });
+const model = require(path.join(source, "model.min.js"));
+const weights = require(path.join(source, "group1-shard1of1.min.js"));
+fs.writeFileSync(path.join(target, "model.json"), JSON.stringify(model));
+fs.writeFileSync(path.join(target, "group1-shard1of1"), Buffer.from(weights, "base64"));
+fs.copyFileSync(path.join(root, "node_modules/nsfwjs/LICENSE"), path.join(target, "LICENSE"));

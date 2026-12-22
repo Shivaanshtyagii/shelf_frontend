@@ -20,17 +20,19 @@ function ReviewForm({ children, busy, submit, reason = true }: { children: React
 }
 
 export function ReviewWorkspace() {
+  const [photos, setPhotos] = useState<{asset_id: string; moderation_status: string; flag_reason?: string}[]>([]);
   const [queue, setQueue] = useState<ModerationQueue>();
   const [directory, setDirectory] = useState<DirectoryRequest[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean }>();
 
   const load = useCallback(async (signal?: AbortSignal) => {
-    const [work, requests] = await Promise.all([
+    const [work, requests, pendingPhotos] = await Promise.all([
       api<ModerationQueue>("/moderation/queue", { signal }),
       api<DirectoryRequest[]>("/institutions/review", { signal }),
+      api<{asset_id: string; moderation_status: string; flag_reason?: string}[]>("/moderation/photos", { signal }),
     ]);
-    if (!signal?.aborted) { setQueue(work); setDirectory(requests); }
+    if (!signal?.aborted) { setQueue(work); setDirectory(requests); setPhotos(pendingPhotos); }
   }, []);
 
   useEffect(() => {
@@ -61,14 +63,35 @@ export function ReviewWorkspace() {
     <section className="panel stack">
       <h2>Listings</h2>
       {!queue.listings.length && <p className="muted">No pending listings.</p>}
-      {queue.listings.map((listing) => <article className="activity-row stack" key={listing.id}>
+      {queue.listings.map((listing) => {
+        const check = queue.contentChecks?.find(row => row.listing_id === listing.id);
+        return <article className="activity-row stack" key={listing.id}>
         <div className="row split"><h3>{listing.title}</h3><span className="tag">{scopeLabels[listing.scope]}</span></div>
         <p>{listing.description}</p>
+        {check && <div className="stack">
+          <span className="tag">{statusLabel(check.moderation_status)}</span>
+          <p>Reasons: {JSON.parse(check.flag_reasons).join(", ") || "Awaiting scan"}</p>
+          <p>Sampled pages: {JSON.parse(check.sampled_pages).join(", ") || "None yet"}</p>
+          <p>Flagged pages: {JSON.parse(check.flagged_page_numbers).join(", ") || "None"}</p>
+          {check.text_snippet && <blockquote>{check.text_snippet}</blockquote>}
+          {listing.assetId && listing.scope !== "CAMPUS_MARKETPLACE" && [...new Set<number>([...JSON.parse(check.flagged_page_numbers || "[]"), ...JSON.parse(check.sampled_pages || "[]")])].map((page: number) =>
+            <a key={page} href={apiUrl("/listings/" + listing.id + "/attachment?inline=true") + "#page=" + page} target="_blank" rel="noreferrer">Review page {page}</a>)}
+        </div>}
         {listing.assetId && <a href={apiUrl("/listings/" + listing.id + "/attachment")} target="_blank" rel="noreferrer">Open attachment for review</a>}
         <ReviewForm busy={busy} submit={(fields) => void act("/moderation/listings/" + listing.id,
           { revision: listing.revision, outcome: fields.get("decision"), reason: fields.get("reason") })}>
           <label>Decision<select name="decision" required defaultValue=""><option value="" disabled>Choose a decision</option><option value="APPROVED">Approve</option><option value="REJECTED">Reject</option></select></label>
         </ReviewForm>
+      </article>})}
+    </section>
+    <section className="panel stack">
+      <h2>Profile photos</h2>
+      {!photos.length && <p className="muted">No pending photos.</p>}
+      {photos.map(photo => <article key={photo.asset_id} className="activity-row stack">
+        <span className="tag">{statusLabel(photo.moderation_status)}</span>
+        <p>{photo.flag_reason || "Awaiting scan"}</p>
+        <a href={apiUrl("/moderation/photos/" + photo.asset_id + "/preview")} target="_blank" rel="noreferrer">Open photo for review</a>
+        <ReviewForm busy={busy} submit={decision("/moderation/photos/" + photo.asset_id)}><DecisionInput /></ReviewForm>
       </article>)}
     </section>
     <section className="panel stack">

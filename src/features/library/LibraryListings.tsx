@@ -129,7 +129,7 @@ function ListingCard({ item, onDelete }: { item: Listing; onDelete: () => void }
     <div className={styles.info}>
       <div className={styles.heading}>
         <h2>{published && !physical ? <Link href={`/notes/${item.id}`}>{item.title}</Link> : item.title}</h2>
-        <span className={published ? "tag" : styles.status}>{published ? "Published" : statusLabel(item.status)}</span>
+        <span className={published ? "tag" : styles.status}>{published ? "Published" : item.status === "PENDING" ? "Under review" : statusLabel(item.status)}</span>
       </div>
       <div className={styles.metadata}>
         <span>{categories[item.scope]}</span>
@@ -139,7 +139,7 @@ function ListingCard({ item, onDelete }: { item: Listing; onDelete: () => void }
       {item.description && <p className={styles.snippet}>{item.description}</p>}
       {physical && item.pickupLocation && <details><summary>View pickup map</summary>
         <PickupMap location={item.pickupLocation} placeId={item.pickupPlaceId} /></details>}
-      {physical && item.assetId && item.status !== "ARCHIVED" && <ExpandableMedia listing={item} />}
+      {physical && item.assetId && item.status !== "ARCHIVED" && item.status !== "PENDING" && <ExpandableMedia listing={item} />}
     </div>
     <div className={styles.actions}>
       {editable && <Link className="button secondary" href={"/upload?draft=" + item.id}

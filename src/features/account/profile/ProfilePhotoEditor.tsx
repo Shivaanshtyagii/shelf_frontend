@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
+import { scanUpload } from "@/lib/client-moderation";
 import { uploadAsset } from "@/lib/upload-asset";
 import { UploadProgress } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
@@ -52,9 +53,17 @@ export function ProfilePhotoEditor({ member, compact = false }: { member: Member
     setNotice(undefined);
     try {
       const photo = await preparePhoto(file).catch(() => { throw new Error("Choose a readable JPEG or PNG photo."); });
-      const assetId = await uploadAsset(photo, "PHOTO", (loaded, total) => setPercent(Math.floor(100 * loaded / total)));
+      setNotice({ text: "Scanning photo…", error: false });
+      const scan = await scanUpload(photo);
+      const assetId = await uploadAsset(photo, "PHOTO", (loaded, total) => setPercent(Math.floor(100 * loaded / total)), scan);
       setPercent(undefined);
-      await api("/account/profile/photo", { method: "PUT", body: { assetId } });
+      const result = await api<{status?: string} | undefined>("/account/profile/photo", { method: "PUT", body: { assetId, clientFlagHint: scan.clientFlagHint } });
+      if (result?.status === "PENDING_REVIEW") {
+        setFile(undefined);
+        form.reset();
+        setNotice({ text: "Photo sent for review.", error: false });
+        return;
+      }
       setPhotoId(assetId);
       setFile(undefined);
       form.reset();

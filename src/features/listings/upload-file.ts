@@ -1,15 +1,16 @@
+import type { ClientModeration } from "@/lib/client-moderation";
 import { uploadAsset } from "@/lib/upload-asset";
 import { api } from "@/lib/api";
 import { uploadRequest, type TransferProgress } from "@/lib/upload-request";
 
 type Plan = { multipart: boolean; targets: { offset: number; sizeBytes: number; url: string }[] };
 
-export async function uploadFile(file: File, photo: boolean, onStage: (value: string) => void, onProgress: TransferProgress) {
+export async function uploadFile(file: File, photo: boolean, onStage: (value: string) => void, onProgress: TransferProgress, signal?: ClientModeration) {
   if (photo || file.size <= 8 * 1024 ** 2) {
-    return uploadAsset(file, photo ? "PHOTO" : "PDF", onProgress);
+    return uploadAsset(file, photo ? "PHOTO" : "PDF", onProgress, signal);
   }
   const { id } = await api<{ id: string }>("/documents", { method: "POST",
-    body: { type: "PDF", files: [{ mimeType: "application/pdf", sizeBytes: file.size }] } });
+    body: { type: "PDF", clientModerationSignals: signal, files: [{ mimeType: "application/pdf", sizeBytes: file.size }] } });
   const path = "/documents/" + id;
   const input = path + "/uploads/1";
   const plan = await api<Plan>(input + "/urls", { method: "POST" });
