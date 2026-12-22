@@ -7,9 +7,11 @@ export function RatingsPanel({
   data,
   canRate,
   busy,
+  subjectLabel = "material",
   submit,
 }: {
   data: RatingData;
+  subjectLabel?: string;
   canRate: boolean;
   busy: boolean;
   submit: (review: { stars: number; body: string }) => Promise<void>;
@@ -59,7 +61,7 @@ export function RatingsPanel({
       {canRate && (
         <details>
           <summary>
-            {data.myReview.length ? "Edit your rating" : "Rate this material"}
+            {data.myReview.length ? "Edit your rating" : "Rate this " + subjectLabel}
           </summary>
           <form
             className="stack"
