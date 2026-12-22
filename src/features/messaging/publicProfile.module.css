@@ -68,3 +68,11 @@
 .filters button[aria-pressed=true]:hover:not(:disabled),
 .save[aria-pressed=true]:hover:not(:disabled),
 .actions button[aria-pressed=true]:hover:not(:disabled) { background:#143f32; color:white; }
+.reviewLayout { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; margin-top:28px; }
+.academicCard h2 { text-transform:uppercase; letter-spacing:.035em; font-size:.9rem; color:#6e8279; }
+.academicCard dl div { padding:13px 0; align-items:baseline; }
+.academicCard dl div:first-child { border:0; }
+.academicCard dl div:last-child { padding-bottom:0; }
+.academicCard dt { color:#677d74; }
+.verifiedStatus { color:#195540; font-weight:600; }
+.verifiedStatus::before { content:"●"; color:#009a68; margin-right:6px; }

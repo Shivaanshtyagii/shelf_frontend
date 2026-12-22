@@ -1,0 +1,29 @@
+.panel,.form,.score { display:grid; gap:1rem; min-width:0; }
+.panel > * { padding:clamp(1rem,3vw,1.6rem); border:1px solid #dbe5e0; border-radius:14px; background:white; box-shadow:0 2px 8px #141f1b08; }
+.summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:24px; align-items:center; }
+.score { gap:5px; border-right:1px solid #dbe5e0; }
+.score strong { font-size:2.3rem; }
+.stars,.choice { color:#ec9200; }
+.bar { display:grid; grid-template-columns:2em minmax(0,1fr) 2em; gap:10px; align-items:center; font-size:.85rem; color:#4d625a; padding:3px 0; }
+.bar progress { width:100%; height:8px; accent-color:#1b5242; }
+.bar span:last-child { text-align:right; }
+.fields { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:end; gap:20px; }
+.form h2,.form fieldset { margin:0; }
+.form fieldset { padding:0; border:0; }
+.form :is(input:not([type=radio]),textarea) { width:100%; display:block; margin-top:6px; background:#f7faf8; }
+.form .choice { display:inline-block; position:relative; cursor:pointer; font-size:1.65rem; }
+.choice input { position:absolute; opacity:0; width:1px; height:1px; }
+.choice input:focus-visible + span { outline:2px solid #1b5242; }
+.form button { justify-self:end; }
+.review header { display:flex; justify-content:space-between; gap:12px; }
+.review header > :last-child { text-align:right; }
+.review small { display:block; }
+.review p { white-space:pre-wrap; margin-bottom:0; }
+@media(max-width:540px) { .summary,.fields { grid-template-columns:minmax(0,1fr); } .score { border:0; } }
+.form h2 { font-size:1.1rem; line-height:1.4; }
+.form p { margin:-.8rem 0 0; color:#677d74; }
+.form button { background:#1b5242; color:white; border:0; border-radius:12px; padding:11px 22px; font-weight:600; }
+.form button:disabled { opacity:.65; }
+.form input:not([type=radio]),.form textarea { padding:10px 14px; border:1px solid #dbe5e0; border-radius:12px; font:inherit; }
+.form textarea { min-height:82px; resize:vertical; }
+.form .choice { margin-right:3px; line-height:1.6; }
