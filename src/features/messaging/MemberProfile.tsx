@@ -1,23 +1,49 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, message } from "@/lib/api";
 import { ProfileAvatar } from "@/features/account/profile/ProfileAvatar";
 import { PhotoPreview } from "@/features/account/profile/PhotoPreview";
-import styles from "@/features/account/dashboard.module.css";
+import { RatingsPanel, type RatingData } from "@/features/ratings/RatingsPanel";
+import { ProfileShareDialog } from "./ProfileShareDialog";
+import styles from "./publicProfile.module.css";
 
 type PublicProfile = {
   display_name: string; username: string; photo?: string; created_at: string;
   followers: number; public_uploads: number; canMessage: boolean; about: string | null;
   college_name: string | null; course: string | null; specialisation: string | null;
   semester: number | null; study_year: number | null;
-  notes: { id: string; title: string; subject: string }[];
+  following: boolean; campus_verified: boolean; signedIn: boolean; ratings: RatingData;
+  notes: { id: string; title: string; subject: string; saved: boolean; saves: number; rating: number | null;
+    pages: number | null; published_at: string | null; price_minor: number }[];
+  marketplace: { id: string; title: string; item_condition: string; pickup_location: string; price_minor: number }[];
 };
 
 export function MemberProfile({ id }: { id: string }) {
+  const shareDialog = useRef<HTMLDialogElement>(null);
+  const [shareUrl, setShareUrl] = useState("");
   const [person, setPerson] = useState<PublicProfile>();
   const [error, setError] = useState("");
+
+  const [tab, setTab] = useState("Notes & PYQs");
+  const [query, setQuery] = useState("");
+  const [subject, setSubject] = useState("");
+  const [sort, setSort] = useState("recent");
+  const [limit, setLimit] = useState(12);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const path = "/members/" + id;
+
+  async function update(url: string, body?: unknown) {
+    setBusy(true);
+    setNotice("");
+    try {
+      await api(url, { method: "PUT", body });
+      setPerson(await api<PublicProfile>(path));
+    } catch (cause) { setNotice(message(cause)); }
+    finally { setBusy(false); }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -35,26 +61,75 @@ export function MemberProfile({ id }: { id: string }) {
     ["Specialization", person.specialisation], ["Year", person.study_year], ["Semester", person.semester],
   ].filter(([, value]) => value != null && value !== "");
 
-  return <article className={styles.dashboard}>
-    <header className={styles.banner}><h1>{person.display_name}</h1></header>
-    <div className={styles.body}>
-      <section className={styles.identity} aria-label="Member profile">
-        {person.photo ? <PhotoPreview className={styles.avatar} name={person.display_name} photoId={null} preview={person.photo}>
-          {avatar}
-        </PhotoPreview> : <div className={styles.avatar}>{avatar}</div>}
-        <div><strong>@{person.username}</strong><p>Joined {new Date(person.created_at).getFullYear()} · {person.followers} {person.followers === 1 ? "follower" : "followers"}</p></div>
-        {person.canMessage && <Link className="button" href={"/messages?to=" + id}>Open conversation</Link>}
-      </section>
-      {person.about && <section className={styles.card}><h2>About me</h2><p>{person.about}</p></section>}
-      {academics.length > 0 && <section className={styles.card}><h2>Academic profile</h2><dl>
-        {academics.map(([label, value]) => <div className={styles.detail} key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-      </dl></section>}
-      <section className={styles.card}><h2>Public study materials <span className={styles.badge}>{person.public_uploads}</span></h2>
-        {person.notes.length ? <ul>{person.notes.map(note => <li key={note.id}>
-          <Link href={"/notes/" + note.id}>{note.title}</Link>{note.subject && <small> · {note.subject}</small>}
-        </li>)}</ul> : <p>No public study materials yet.</p>}
-        {person.public_uploads > person.notes.length && <small>Showing the {person.notes.length} most recent materials.</small>}
-      </section>
-    </div>
+  const year = new Date(person.created_at).getFullYear();
+  const counts = new Map<string, number>();
+  for (const note of person.notes) if (note.subject) counts.set(note.subject, (counts.get(note.subject) ?? 0) + 1);
+  const subjects = [...counts].sort((a, b) => b[1] - a[1]);
+  const notes = person.notes.filter(note => (!subject || note.subject === subject)
+    && (note.title + " " + note.subject).toLowerCase().includes(query.trim().toLowerCase()));
+  if (sort === "saved") notes.sort((a, b) => b.saves - a.saves);
+  if (sort === "rated") notes.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+  const votes = person.ratings.distribution.reduce((sum, row) => sum + row.votes, 0);
+  const stars = person.ratings.distribution.reduce((sum, row) => sum + row.votes * row.stars, 0);
+  const tabs = [["Notes & PYQs", person.public_uploads], ["Campus Marketplace", person.marketplace.length], ["Ratings & Reviews", votes]] as const;
+  const stats = [[person.public_uploads, "Uploads"], [votes ? (stars / votes).toFixed(1) + " ★" : "—", "Rating (" + votes + ")"],
+    [person.followers, "Followers"], [person.notes.reduce((sum, n) => sum + n.saves, 0), "Saves"]];
+  const chooseSubject = (value: string) => { setSubject(value); setLimit(12); setTab("Notes & PYQs"); };
+  const price = (minor: number) => minor ? "₹" + (minor / 100).toLocaleString("en-IN") : "Free";
+  return <article className={styles.page}>
+    <nav className={styles.crumb} aria-label="Breadcrumb"><Link href="/">← Back to Search</Link> / Members / <b>{person.display_name}</b></nav>
+    <header className={styles.hero}>
+      <div className={styles.identity}>
+        <div className={styles.portrait}>
+          {person.photo ? <PhotoPreview className={styles.avatar} name={person.display_name} photoId={null} preview={person.photo}>{avatar}</PhotoPreview> : avatar}
+          {person.campus_verified && <span className={styles.check} aria-hidden="true">✓</span>}
+        </div>
+        <div className={styles.intro}>
+          <div className={styles.row}><h1>{person.display_name}</h1>
+            {person.campus_verified && <span className={styles.verified}><i aria-hidden="true">✓</i> Verified Student</span>}
+            <span className={styles.joined}>Joined {year}</span>
+          </div>
+          {[person.course, person.specialisation, person.college_name].some(Boolean) && <p className={styles.academicLine}>{[[person.course, person.specialisation].filter(Boolean).join(" "), person.college_name].filter(Boolean).join(" · ")}</p>}
+          {person.about && <p className={styles.bio}>{person.about}</p>}
+        </div>
+      </div>
+      <div className={styles.actions}>
+        {person.canMessage && <>
+          <button disabled={busy} aria-pressed={person.following} onClick={() => update(path + "/follow?enabled=" + !person.following)}>
+            <span aria-hidden="true">{person.following ? "✓" : "+"}</span>{person.following ? "Following" : "Follow"}
+          </button>
+          <Link href={"/messages?to=" + id}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 20l1.4-4A8 8 0 0 1 3 11.5 9 9 0 0 1 21 11.5Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>Message</Link>
+        </>}
+        <button aria-label="Share profile" title="Share profile" aria-haspopup="dialog" onClick={() => {
+          setShareUrl(new URL(path, window.location.origin).href);
+          shareDialog.current?.showModal();
+        }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10.5 7-4m-7 7 7 4"/></svg></button>
+      </div>
+      <ProfileShareDialog dialog={shareDialog} url={shareUrl} name={person.display_name} />
+      <div className={styles.stats}>{stats.map(([value,label]) => <div key={label}><strong>{value}</strong><small>{label}</small></div>)}</div>
+    </header>
+    {notice && <p role="status">{notice}</p>}
+    <div className={styles.layout}><section>
+      <div className={styles.tabs} aria-label="Profile sections">{tabs.map(([name,count]) => <button key={name} aria-pressed={name === tab} onClick={() => setTab(name)}>{name} <small>{count}</small></button>)}</div>
+      {tab === "Notes & PYQs" && <>
+        <div className={styles.tools}><input type="search" aria-label="Search this member’s notes" placeholder="Search this member’s notes…" value={query} onChange={e => {setQuery(e.target.value); setLimit(12);}}/>
+        <select aria-label="Sort notes" value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Most recent</option><option value="saved">Most saved</option><option value="rated">Highest rated</option></select></div>
+        <div className={styles.filters}>{["", ...subjects.map(([name]) => name)].map(name => <button aria-pressed={subject === name} key={name} onClick={() => chooseSubject(name)}>{name || "All"}</button>)}</div>
+        <div className={styles.grid}>{notes.slice(0, limit).map(note => <article className={styles.card} key={note.id}>
+          <div className={styles.row}><span className={styles.pill}>{note.subject}</span><small>{price(note.price_minor)}</small>
+          {person.signedIn && <button className={styles.save} disabled={busy} aria-pressed={note.saved} onClick={() => update("/notes/" + note.id + "/bookmark?enabled=" + !note.saved)}>{note.saved ? "Saved" : "Save"}</button>}</div>
+          <h3><Link href={"/notes/" + note.id}>{note.title}</Link></h3>
+          <footer>PDF {note.pages && " · " + note.pages + " pages"} {note.published_at && " · " + new Date(note.published_at).getFullYear()} <b>{note.rating ? "★ " + note.rating : "Unrated"}</b></footer>
+        </article>)}</div>{!notes.length && <p>No matching public materials.</p>}{notes.length > limit && <button onClick={() => setLimit(limit + 12)}>Show more notes</button>}
+      </>}
+      {tab === "Campus Marketplace" && <div className={styles.grid}>{person.marketplace.map(item => <article className={styles.card} key={item.id}>
+        <small>{item.item_condition?.replaceAll("_", " ")}</small><h3>{item.title}</h3><p>{item.pickup_location}</p><footer>{price(item.price_minor)} {person.canMessage && <Link href={"/messages?to=" + id}>Message seller</Link>}</footer>
+      </article>)}{!person.marketplace.length && <p>No marketplace items visible to you.</p>}</div>}
+      {tab === "Ratings & Reviews" && <div className={styles.card}><RatingsPanel data={person.ratings} canRate={person.canMessage} busy={busy} subjectLabel="member" submit={review => update(path + "/rating", review)}/></div>}
+    </section><aside className={styles.side}>
+      {academics.length > 0 && <section className={styles.card}><h2>Academic profile</h2><dl>{academics.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>}
+      {subjects.length > 0 && <section className={styles.card}><h2>Top subjects</h2><div className={styles.filters}>{subjects.slice(0,6).map(([name,count]) => <button key={name} aria-pressed={subject === name} onClick={() => chooseSubject(name)}>{name} · {count}</button>)}</div></section>}
+      <section className={styles.card}><h2>Contributor signals</h2>{person.campus_verified && <p>✓ Verified student</p>}<p>Member since {year}</p><p>{person.public_uploads} public study materials</p></section>
+    </aside></div>
   </article>;
 }
