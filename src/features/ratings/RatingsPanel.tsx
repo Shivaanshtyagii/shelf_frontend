@@ -1,7 +1,7 @@
 export type RatingData = {
   myReview: { stars: number; body: string }[];
   distribution: { stars: number; votes: number }[];
-  reviews: { display_name: string; stars: number; body: string }[];
+  reviews: { reviewed_at?: string; course?: string; college_name?: string; display_name: string; stars: number; body: string }[];
 };
 export function RatingsPanel({
   data,

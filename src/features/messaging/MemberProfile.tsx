@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api, message } from "@/lib/api";
+import type { Profile } from "@/features/account/model";
 import { ProfileAvatar } from "@/features/account/profile/ProfileAvatar";
 import { PhotoPreview } from "@/features/account/profile/PhotoPreview";
-import { RatingsPanel, type RatingData } from "@/features/ratings/RatingsPanel";
+import { ProfileReviews } from "./ProfileReviews";
+import type { RatingData } from "@/features/ratings/RatingsPanel";
 import { ProfileShareDialog } from "./ProfileShareDialog";
 import styles from "./publicProfile.module.css";
 
 type PublicProfile = {
   display_name: string; username: string; photo?: string; created_at: string;
+  graduation_year?: number; verified_ac_in?: boolean;
+  contact_email?: string; reviewer_name?: string;
   followers: number; public_uploads: number; canMessage: boolean; about: string | null;
   college_name: string | null; course: string | null; specialisation: string | null;
   semester: number | null; study_year: number | null;
@@ -24,6 +28,7 @@ export function MemberProfile({ id }: { id: string }) {
   const shareDialog = useRef<HTMLDialogElement>(null);
   const [shareUrl, setShareUrl] = useState("");
   const [person, setPerson] = useState<PublicProfile>();
+  const [ownerDetails, setOwnerDetails] = useState<{ id: string; profile: Profile }>();
   const [error, setError] = useState("");
 
   const [tab, setTab] = useState("Notes & PYQs");
@@ -48,7 +53,14 @@ export function MemberProfile({ id }: { id: string }) {
   useEffect(() => {
     const controller = new AbortController();
     api<PublicProfile>("/members/" + id, { signal: controller.signal })
-      .then(data => { if (!controller.signal.aborted) setPerson(data); })
+      .then(async data => {
+        if (controller.signal.aborted) return;
+        setPerson(data);
+        if (data.signedIn && !data.canMessage) {
+          const profile = await api<Profile>("/account/profile", { signal: controller.signal }).catch(() => undefined);
+          if (profile && !controller.signal.aborted) setOwnerDetails({ id, profile });
+        }
+      })
       .catch(cause => { if (!controller.signal.aborted) setError(message(cause)); });
     return () => controller.abort();
   }, [id]);
@@ -56,11 +68,15 @@ export function MemberProfile({ id }: { id: string }) {
   if (error) return <p role="alert">{error}</p>;
   if (!person) return <p role="status">Loading member profile…</p>;
   const avatar = <ProfileAvatar preview={person.photo} photoId={null} size={88} />;
+  const own = person.signedIn && !person.canMessage && ownerDetails?.id === id ? ownerDetails.profile : undefined;
+  const college = person.college_name || own?.collegeName;
+  const email = person.contact_email || own?.contactEmail;
+  const bio = person.about || own?.about;
+  const branch = [person.course || own?.course, person.specialisation || own?.specialisation].filter(Boolean).join(" ");
   const academics = [
-    ["Institution", person.college_name], ["Degree", person.course],
-    ["Specialization", person.specialisation], ["Year", person.study_year], ["Semester", person.semester],
-  ].filter(([, value]) => value != null && value !== "");
-
+    ["College", college], ["Branch", branch], ["Graduation Year", person.graduation_year ?? own?.graduationYear],
+    ["Campus Status", person.campus_verified ? (person.verified_ac_in ? "Verified (.ac.in)" : "Verified") : "Unverified"],
+  ];
   const year = new Date(person.created_at).getFullYear();
   const counts = new Map<string, number>();
   for (const note of person.notes) if (note.subject) counts.set(note.subject, (counts.get(note.subject) ?? 0) + 1);
@@ -89,8 +105,12 @@ export function MemberProfile({ id }: { id: string }) {
             {person.campus_verified && <span className={styles.verified}><i aria-hidden="true">✓</i> Verified Student</span>}
             <span className={styles.joined}>Joined {year}</span>
           </div>
-          {[person.course, person.specialisation, person.college_name].some(Boolean) && <p className={styles.academicLine}>{[[person.course, person.specialisation].filter(Boolean).join(" "), person.college_name].filter(Boolean).join(" · ")}</p>}
-          {person.about && <p className={styles.bio}>{person.about}</p>}
+          <p>@{person.username}</p>
+          {person.signedIn && !person.canMessage && <Link href="/account">Edit profile details and visibility</Link>}
+          {(branch || college) && <p className={styles.academicLine}>{[branch, college].filter(Boolean).join(" · ")}</p>}
+          {email && <p><a href={"mailto:" + email}>{email}</a></p>}
+          {bio && <p className={styles.bio}>{bio}</p>}
+          {own && <small>Your view includes private details. Profile visibility controls what others see.</small>}
         </div>
       </div>
       <div className={styles.actions}>
@@ -109,7 +129,7 @@ export function MemberProfile({ id }: { id: string }) {
       <div className={styles.stats}>{stats.map(([value,label]) => <div key={label}><strong>{value}</strong><small>{label}</small></div>)}</div>
     </header>
     {notice && <p role="status">{notice}</p>}
-    <div className={styles.layout}><section>
+    <div className={styles.reviewLayout}><section>
       <div className={styles.tabs} aria-label="Profile sections">{tabs.map(([name,count]) => <button key={name} aria-pressed={name === tab} onClick={() => setTab(name)}>{name} <small>{count}</small></button>)}</div>
       {tab === "Notes & PYQs" && <>
         <div className={styles.tools}><input type="search" aria-label="Search this member’s notes" placeholder="Search this member’s notes…" value={query} onChange={e => {setQuery(e.target.value); setLimit(12);}}/>
@@ -125,9 +145,9 @@ export function MemberProfile({ id }: { id: string }) {
       {tab === "Campus Marketplace" && <div className={styles.grid}>{person.marketplace.map(item => <article className={styles.card} key={item.id}>
         <small>{item.item_condition?.replaceAll("_", " ")}</small><h3>{item.title}</h3><p>{item.pickup_location}</p><footer>{price(item.price_minor)} {person.canMessage && <Link href={"/messages?to=" + id}>Message seller</Link>}</footer>
       </article>)}{!person.marketplace.length && <p>No marketplace items visible to you.</p>}</div>}
-      {tab === "Ratings & Reviews" && <div className={styles.card}><RatingsPanel data={person.ratings} canRate={person.canMessage} busy={busy} subjectLabel="member" submit={review => update(path + "/rating", review)}/></div>}
+      {tab === "Ratings & Reviews" && <ProfileReviews name={person.display_name} reviewer={person.reviewer_name} data={person.ratings} signedIn={person.signedIn} canRate={person.canMessage} busy={busy} submit={review => update(path + "/rating", review)}/>}
     </section><aside className={styles.side}>
-      {academics.length > 0 && <section className={styles.card}><h2>Academic profile</h2><dl>{academics.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>}
+      <section className={styles.card + " " + styles.academicCard}><h2>Academic profile</h2><dl>{academics.map(([label,value]) => <div key={label}><dt>{label}</dt><dd className={label === "Campus Status" && person.campus_verified ? styles.verifiedStatus : undefined}>{value || "—"}</dd></div>)}</dl></section>
       {subjects.length > 0 && <section className={styles.card}><h2>Top subjects</h2><div className={styles.filters}>{subjects.slice(0,6).map(([name,count]) => <button key={name} aria-pressed={subject === name} onClick={() => chooseSubject(name)}>{name} · {count}</button>)}</div></section>}
       <section className={styles.card}><h2>Contributor signals</h2>{person.campus_verified && <p>✓ Verified student</p>}<p>Member since {year}</p><p>{person.public_uploads} public study materials</p></section>
     </aside></div>
