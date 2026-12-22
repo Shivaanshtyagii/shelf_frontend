@@ -185,22 +185,24 @@ export function NoteDetail({ id }: { id: string }) {
         <div className="stack">
           <div className="note-byline">
             <b>Uploaded by</b>
-            <ProfileAvatar photoId={null} preview={author.photo} size={36} />
-            <div>
-              <strong>
-                {author.display_name} {verified}
-              </strong>
-              <small>
-                {author.uploads} uploads · Joined{" "}
-                {new Date(author.created_at).getFullYear()}
-                {author.rating &&
-                  " · " +
-                    author.rating +
-                    " ★ (" +
-                    author.rating_count +
-                    " ratings)"}
-              </small>
-            </div>
+            <Link className="author-identity" href={"/members/" + note.ownerId}>
+              <ProfileAvatar photoId={null} preview={author.photo} size={36} />
+              <div>
+                <strong>
+                  {author.display_name} {verified}
+                </strong>
+                <small>
+                  {author.uploads} uploads · Joined{" "}
+                  {new Date(author.created_at).getFullYear()}
+                  {author.rating &&
+                    " · " +
+                      author.rating +
+                      " ★ (" +
+                      author.rating_count +
+                      " ratings)"}
+                </small>
+              </div>
+            </Link>
             {follow}
           </div>
           <article className="panel stack">
@@ -246,10 +248,10 @@ export function NoteDetail({ id }: { id: string }) {
         <aside className="stack">
           <section className="panel stack author-card">
             <h2>Uploaded By</h2>
-            <div className="author-identity">
+            <Link className="author-identity" href={"/members/" + note.ownerId}>
               <ProfileAvatar photoId={null} preview={author.photo} size={52} />
               <strong>{author.display_name} {verified}</strong>
-            </div>
+            </Link>
             <div className="author-stats">
               {[
                 [author.followers, "followers"],

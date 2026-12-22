@@ -10,6 +10,8 @@ export type Profile = {
   specialisation: string | null;
   semester: number | null;
   studyYear: number | null;
+  shareBio: boolean;
+  shareAcademics: boolean;
   about: string | null;
   profileVersion: number;
 };

@@ -57,6 +57,8 @@ function ProfileDetailsForm({ locked }: { locked: boolean }) {
           collegeCode: fields.get("collegeCode") || null,
           semester: optionalNumber("semester"),
           studyYear: optionalNumber("studyYear"),
+          shareBio: fields.has("shareBio"),
+          shareAcademics: fields.has("shareAcademics"),
           profileVersion: profile.profileVersion,
         },
       });
@@ -72,7 +74,7 @@ function ProfileDetailsForm({ locked }: { locked: boolean }) {
 
   if (!profile) return <Feedback error={Boolean(error)}>{error ?? "Loading profile…"}</Feedback>;
   return <form key={profile.profileVersion + "-" + reset} onSubmit={save} className="stack">
-    <p className="muted">All fields below are optional and private. Clear a field and save to remove it.</p>
+    <p className="muted">Your contact details stay private. Choose which optional details appear on your public profile.</p>
     <fieldset className="stack" disabled={saving}>
       <legend>Personal info</legend>
       <label>Full name<input name="fullName" autoComplete="name" maxLength={160} defaultValue={profile.fullName ?? ""} /></label>
@@ -86,6 +88,11 @@ function ProfileDetailsForm({ locked }: { locked: boolean }) {
       <AcademicFields profile={profile} locked={locked} />
       <label>Semester<input name="semester" type="number" min={1} max={99} defaultValue={profile.semester ?? ""} /></label>
       <label>Current year of study<input name="studyYear" type="number" min={1} max={99} defaultValue={profile.studyYear ?? ""} /></label>
+    </fieldset>
+    <fieldset className="stack" disabled={saving}>
+      <legend>Public profile visibility</legend>
+      <label><input type="checkbox" name="shareBio" defaultChecked={profile.shareBio} /> Show my bio</label>
+      <label><input type="checkbox" name="shareAcademics" defaultChecked={profile.shareAcademics} /> Show my college, course, specialization, year and semester</label>
     </fieldset>
     <div className="row editor-save">
       <button type="button" className="secondary" disabled={saving} onClick={() => {
