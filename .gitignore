@@ -5,3 +5,5 @@
 .env
 .env.local
 .DS_Store
+
+/public/models/nsfw/

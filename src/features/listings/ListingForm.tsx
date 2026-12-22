@@ -13,6 +13,7 @@ import { MarketplaceCategoryFields } from "./MarketplaceCategoryFields";
 import { itemConditions, saleTypes, useMarketplaceCatalog } from "./marketplace";
 import { PickupLocation } from "./PickupLocation";
 import { makePdf } from "./pdf";
+import { scanUpload, type ClientModeration } from "@/lib/client-moderation";
 import { uploadFile } from "./upload-file";
 
 export function ListingForm({ storageEnabled, original }: { storageEnabled: boolean; original?: Listing }) {
@@ -27,6 +28,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
   const [location, setLocation] = useState<{ address: string; placeId?: string | null }>({ address: original?.pickupLocation ?? "", placeId: original?.pickupPlaceId });
   const [progress, setProgress] = useState("");
   const [notice, setNotice] = useState<{ text: string; error: boolean }>();
+  const scans = useRef(new WeakMap<File, ClientModeration>());
   const uploaded = useRef(new WeakMap<File, string>());
   const verification = useCollegeVerification();
   const campusLocked = verification.state?.status !== "VERIFIED";
@@ -79,6 +81,13 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
         : "Cloud uploads are unavailable. Remove the attachment to save details only.");
       if (publish && !files.length && !existing) throw new Error("Choose an attachment before creating the listing.");
       const ids: string[] = [];
+      const clientModerationSignals: ClientModeration[] = [];
+      for (const file of files) {
+        setProgress("Scanning for explicit content…");
+        const result = scans.current.get(file) ?? await scanUpload(file);
+        scans.current.set(file, result);
+        clientModerationSignals.push(result);
+      }
       const totalBytes = files.reduce((total, file) => total + file.size, 0);
       let completedBytes = 0;
       for (const file of files) {
@@ -90,7 +99,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
             if (stage === "Checking your document…") setProgressPercent(undefined);
           }, (loaded, total) => {
             setProgressPercent(Math.floor(100 * (completedBytes + file.size * loaded / total) / totalBytes));
-          });
+          }, scans.current.get(file));
           uploaded.current.set(file, id);
         }
         ids.push(id);
@@ -107,19 +116,19 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
           brandModel: physical ? values.get("brandModel") : null, saleType: physical ? saleType : null,
           description: values.get("description"), priceMinor: Math.round(Number(values.get("price")) * 100),
           pickupLocation: physical ? location.address : null, pickupPlaceId: physical ? location.placeId : null, assetId: ids[0] ?? (existing ? listing?.assetId : null),
-          extraPhotoIds: ids.length ? ids.slice(1) : undefined, revision: listing?.revision ?? 0, publish },
+          clientModerationSignals, extraPhotoIds: ids.length ? ids.slice(1) : undefined, revision: listing?.revision ?? 0, publish },
       });
       setListing(next);
       setFiles([]);
       setRemoved(false);
-      setNotice({ text: editingPublished ? "Changes saved." : publish ? "Listing published." : "Draft saved.", error: false });
+      setNotice({ text: next.status === "PENDING" ? "Sent for review." : editingPublished ? "Changes saved." : publish ? "Listing published." : "Draft saved.", error: false });
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : message(error), error: true });
     } finally { setProgress(""); setProgressPercent(undefined); }
   }
 
   if (listing && !editingPublished && !["DRAFT", "REJECTED"].includes(listing.status)) return <div className="stack">
-    <p>{listing.status === "APPROVED" ? "Listing published." : "This listing is closed for editing."}</p>
+    <p>{listing.status === "APPROVED" ? "Listing published." : listing.status === "PENDING" ? "Under review." : "This listing is closed for editing."}</p>
     <Link href="/my-stuff">Go to My Stuff</Link></div>;
   return <form className="stack narrow" onSubmit={save}>
     <fieldset disabled={busy || editingPublished} className="destinations"><legend>Where to list</legend>
