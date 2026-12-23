@@ -9,6 +9,7 @@ import type { Card } from "@/features/listings/model";
 import { PickupMap } from "@/features/listings/PickupLocation";
 import { ExpandableMedia } from "@/features/listings/ListingMedia";
 import { NoteCard } from "./NoteCard";
+import { LoadingImage } from "@/ui/LoadingImage";
 import { Feedback } from "@/ui/Feedback";
 
 export function ListingCard({ item, preview, owned, marketplaceCategory }: { item: Card; preview: boolean; owned: boolean; marketplaceCategory?: string }) {
@@ -37,17 +38,17 @@ export function ListingCard({ item, preview, owned, marketplaceCategory }: { ite
   }
 
   return (
-    <article className="listing-card">
+    <article className={physical ? "listing-card market-card" : "listing-card"}>
       <div className={"listing-art theme-" + (physical ? "ochre" : item.subject.length % 3)}>
         <span aria-hidden="true" className={physical ? "listing-object" : "listing-sheet"}><i /><i /><i /></span>
-        {!preview && failedCover !== cover && <img src={cover} alt={physical ? item.title + ", cover photo" : ""}
+        {!preview && failedCover !== cover && <LoadingImage src={cover} alt={physical ? item.title + ", cover photo" : ""}
           className="listing-cover" loading="lazy" onError={() => setFailedCover(cover)} />}
       </div>
       <div className="listing-body">
         <div className="listing-meta"><span>{physical ? marketplaceCategory ?? "Uncategorized" : item.subject}</span>{preview && <span className="tag">Preview</span>}</div>
         <h3>{item.title}</h3>
-        {physical && details && <p className="listing-extra">{details}</p>}
-        <p>{item.description}</p>
+        {physical && <p className="listing-extra">{details}</p>}
+        <p className={physical ? "market-description" : undefined}>{item.description}</p>
         <div className="card-actions">
           <strong>{item.priceMinor > 0 ? price(item.priceMinor) : "Free"}</strong>
           {!preview && <button type="button" disabled={busy} onClick={() => void act("/pickup", { listingId: item.id }, "Pickup requested.")}>Request pickup</button>}

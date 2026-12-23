@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SkeletonBlock } from "@/ui/Skeleton";
 import { PdfPages, PdfReader } from "@/features/listings/PdfReader";
 import type { Card } from "@/features/listings/model";
 import { NoteDownload } from "./NoteDownload";
@@ -28,12 +29,15 @@ export function NoteCard({ item, owned }: { item: Card; owned: boolean }) {
 
   return <article ref={container} className="listing-card note-card">
     <div className="note-preview">
+      {!visible && <><div className="note-frame"><SkeletonBlock shape="frame" /></div><div className="note-pager" /></>}
       {visible && <PdfPages src={preview} onOpen={setReaderPage} />}
     </div>
     <div className="note-details">
       <div className="note-heading"><h3><Link href={`/notes/${item.id}`}>{item.title}</Link></h3><strong>{item.priceMinor ? price(item.priceMinor) : "Free"}</strong></div>
-      {item.customMaterialType && <p className="listing-extra">{item.customMaterialType}</p>}
-      <p className="note-description" tabIndex={0}>{item.description}</p>
+      <div className="note-description" tabIndex={0}>
+        {item.customMaterialType && <p className="listing-extra">{item.customMaterialType}</p>}
+        <p>{item.description}</p>
+      </div>
       <div className="note-actions">
         <button type="button" onClick={() => setReaderPage(1)}>View PDF</button>
         {(free || owned) && <NoteDownload id={item.id} title={item.title}/>}

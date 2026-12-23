@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { LoadingImage } from "@/ui/LoadingImage";
 import { apiUrl } from "@/lib/api";
 
 export function ProfileAvatar({ photoId, preview, size = 40, fallback, loading }: {
@@ -7,7 +8,7 @@ export function ProfileAvatar({ photoId, preview, size = 40, fallback, loading }
   const src = preview || (photoId && apiUrl("/account/profile/photo/" + photoId));
   const [failed, setFailed] = useState<string>();
   if (src && src !== failed) {
-    return <img className="profile-avatar" width={size} height={size} src={src} alt="" loading={loading} onError={() => setFailed(src)} />;
+    return <span className="media-frame profile-avatar"><LoadingImage width={size} height={size} src={src} alt="" loading={loading} onError={() => setFailed(src)} /></span>;
   }
   if (fallback !== undefined) return fallback;
   return <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">

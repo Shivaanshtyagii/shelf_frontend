@@ -173,3 +173,19 @@ button.marketplace-search-term { margin-top: .45rem; border-radius: 999px; paddi
   text-decoration:underline;text-underline-offset:.2em;
 }
 @media(max-width:48rem){.note-columns {grid-template-columns:minmax(0,1fr);} .note-byline{flex-wrap:wrap;} .document-stage .reader-page {padding-top:3.5rem;} }
+
+.note-frame { position: relative; height: clamp(18rem, 30vw, 24rem); }
+.note-page, .reader-page { position: relative; }
+.note-pager { min-height: calc(2rem + .7rem + 2px); display: grid; align-items: center; }
+.note-heading { height: 3em; overflow: auto; }
+.note-description { height: 4.5em; }
+.market-card .listing-body h3 { height: 3em; overflow: auto; }
+.market-description { height: 4.5em; overflow: auto; }
+.market-card .listing-body > p.listing-extra { height: 3.1em; overflow: auto; }
+.market-card .card-actions { min-height: 2.75rem; }
+
+.market-card .listing-body > div.listing-extra { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-auto-flow: row; align-content: start; min-height: 4rem; gap: .3rem .7rem; }
+.market-card .listing-extra details { grid-column: 1; }
+.market-card .listing-extra .text-button { grid-area: 1 / 2; }
+.market-card .listing-extra details[open] { grid-column: 1 / -1; }
+.market-card .listing-extra:has(details[open]) .text-button { grid-area: auto; }

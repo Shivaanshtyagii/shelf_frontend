@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { UploadProgress } from "@/ui/UploadProgress";
 import { ReaderIcon } from "./ReaderIcon";
 
 export function PrintPdf({ src }: { src: string }) {
@@ -53,6 +54,7 @@ export function PrintPdf({ src }: { src: string }) {
       >
         <ReaderIcon name="print" />
       </button>
+      {busy && <UploadProgress label="Preparing printable PDF…" />}
       {url && (
         <iframe
           ref={frame}

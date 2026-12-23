@@ -1,9 +1,10 @@
 "use client";
 
+import { ProfileHeaderSkeleton } from "./ProfileHeaderSkeleton";
+import { Feedback } from "@/ui/Feedback";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api, message } from "@/lib/api";
-import type { Profile } from "@/features/account/model";
 import { ProfileAvatar } from "@/features/account/profile/ProfileAvatar";
 import { PhotoPreview } from "@/features/account/profile/PhotoPreview";
 import { ProfileReviews } from "./ProfileReviews";
@@ -28,7 +29,6 @@ export function MemberProfile({ id }: { id: string }) {
   const shareDialog = useRef<HTMLDialogElement>(null);
   const [shareUrl, setShareUrl] = useState("");
   const [person, setPerson] = useState<PublicProfile>();
-  const [ownerDetails, setOwnerDetails] = useState<{ id: string; profile: Profile }>();
   const [error, setError] = useState("");
 
   const [tab, setTab] = useState("Notes & PYQs");
@@ -36,45 +36,40 @@ export function MemberProfile({ id }: { id: string }) {
   const [subject, setSubject] = useState("");
   const [sort, setSort] = useState("recent");
   const [limit, setLimit] = useState(12);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState("");
+  const busy = Boolean(pending);
+  const [retry, setRetry] = useState(0);
   const [notice, setNotice] = useState("");
   const path = "/members/" + id;
 
   async function update(url: string, body?: unknown) {
-    setBusy(true);
+    setPending(url);
     setNotice("");
     try {
       await api(url, { method: "PUT", body });
       setPerson(await api<PublicProfile>(path));
     } catch (cause) { setNotice(message(cause)); }
-    finally { setBusy(false); }
+    finally { setPending(""); }
   }
 
   useEffect(() => {
     const controller = new AbortController();
     api<PublicProfile>("/members/" + id, { signal: controller.signal })
-      .then(async data => {
-        if (controller.signal.aborted) return;
-        setPerson(data);
-        if (data.signedIn && !data.canMessage) {
-          const profile = await api<Profile>("/account/profile", { signal: controller.signal }).catch(() => undefined);
-          if (profile && !controller.signal.aborted) setOwnerDetails({ id, profile });
-        }
-      })
+      .then(data => { if (!controller.signal.aborted) setPerson(data); })
       .catch(cause => { if (!controller.signal.aborted) setError(message(cause)); });
     return () => controller.abort();
-  }, [id]);
+  }, [id, retry]);
 
-  if (error) return <p role="alert">{error}</p>;
-  if (!person) return <p role="status">Loading member profile…</p>;
+  if (error) return <Feedback error>{error} <button onClick={() => { setError(""); setRetry(retry + 1); }}>Retry</button></Feedback>;
+  if (!person) return <ProfileHeaderSkeleton />;
   const avatar = <ProfileAvatar preview={person.photo} photoId={null} size={88} />;
-  const own = person.signedIn && !person.canMessage && ownerDetails?.id === id ? ownerDetails.profile : undefined;
-  const college = person.college_name || own?.collegeName;
-  const email = person.contact_email || own?.contactEmail;
-  const bio = person.about || own?.about;
-  const branch = [person.course || own?.course, person.specialisation || own?.specialisation].filter(Boolean).join(" ");
+  const college = person.college_name;
+  const email = person.contact_email;
+  const bio = person.about;
+  const branch = [person.course, person.specialisation].filter(Boolean).join(" ");
   const academics = [
-    ["College", college], ["Branch", branch], ["Graduation Year", person.graduation_year ?? own?.graduationYear],
+    ["College", college], ["Branch", branch], ["Graduation Year", person.graduation_year],
+    ["Study Year", person.study_year], ["Semester", person.semester],
     ["Campus Status", person.campus_verified ? (person.verified_ac_in ? "Verified (.ac.in)" : "Verified") : "Unverified"],
   ];
   const year = new Date(person.created_at).getFullYear();
@@ -106,17 +101,16 @@ export function MemberProfile({ id }: { id: string }) {
             <span className={styles.joined}>Joined {year}</span>
           </div>
           <p>@{person.username}</p>
-          {person.signedIn && !person.canMessage && <Link href="/account">Edit profile details and visibility</Link>}
+          {person.signedIn && !person.canMessage && <Link href="/account">Edit profile details</Link>}
           {(branch || college) && <p className={styles.academicLine}>{[branch, college].filter(Boolean).join(" · ")}</p>}
           {email && <p><a href={"mailto:" + email}>{email}</a></p>}
           {bio && <p className={styles.bio}>{bio}</p>}
-          {own && <small>Your view includes private details. Profile visibility controls what others see.</small>}
         </div>
       </div>
       <div className={styles.actions}>
         {person.canMessage && <>
           <button disabled={busy} aria-pressed={person.following} onClick={() => update(path + "/follow?enabled=" + !person.following)}>
-            <span aria-hidden="true">{person.following ? "✓" : "+"}</span>{person.following ? "Following" : "Follow"}
+            <span aria-hidden="true">{person.following ? "✓" : "+"}</span>{pending.startsWith(path + "/follow") ? "Updating…" : person.following ? "Following" : "Follow"}
           </button>
           <Link href={"/messages?to=" + id}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 20l1.4-4A8 8 0 0 1 3 11.5 9 9 0 0 1 21 11.5Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>Message</Link>
         </>}
@@ -137,7 +131,7 @@ export function MemberProfile({ id }: { id: string }) {
         <div className={styles.filters}>{["", ...subjects.map(([name]) => name)].map(name => <button aria-pressed={subject === name} key={name} onClick={() => chooseSubject(name)}>{name || "All"}</button>)}</div>
         <div className={styles.grid}>{notes.slice(0, limit).map(note => <article className={styles.card} key={note.id}>
           <div className={styles.row}><span className={styles.pill}>{note.subject}</span><small>{price(note.price_minor)}</small>
-          {person.signedIn && <button className={styles.save} disabled={busy} aria-pressed={note.saved} onClick={() => update("/notes/" + note.id + "/bookmark?enabled=" + !note.saved)}>{note.saved ? "Saved" : "Save"}</button>}</div>
+          {person.signedIn && <button className={styles.save} disabled={busy} aria-pressed={note.saved} onClick={() => update("/notes/" + note.id + "/bookmark?enabled=" + !note.saved)}>{pending.startsWith("/notes/" + note.id + "/") ? "Updating…" : note.saved ? "Saved" : "Save"}</button>}</div>
           <h3><Link href={"/notes/" + note.id}>{note.title}</Link></h3>
           <footer>PDF {note.pages && " · " + note.pages + " pages"} {note.published_at && " · " + new Date(note.published_at).getFullYear()} <b>{note.rating ? "★ " + note.rating : "Unrated"}</b></footer>
         </article>)}</div>{!notes.length && <p>No matching public materials.</p>}{notes.length > limit && <button onClick={() => setLimit(limit + 12)}>Show more notes</button>}

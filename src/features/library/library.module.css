@@ -17,9 +17,9 @@
 .page h1 { font-size:clamp(1.8rem,3vw,2.6rem); margin-bottom:.35rem; }
 .stats,.tabs { display:flex; flex-wrap:wrap; gap:.6rem; }
 .stats span { border:1px solid var(--line); border-radius:.65rem; background:white; color:var(--muted); padding:.4rem .8rem; font-size:.9rem; }
-.stats b { color:var(--ink); margin-right:.3rem; }
-.tabs { gap:.35rem 1.8rem; border-bottom:1px solid var(--line); }
-.tabs a { padding:.5rem 0 .8rem; font-weight:650; color:var(--muted); text-decoration:none; border-bottom:3px solid transparent; }
+.stats b { display:inline-block; min-width:2ch; font-variant-numeric:tabular-nums; color:var(--ink); margin-right:.3rem; }
+.tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem 1rem; border-bottom:1px solid var(--line); }
+.tabs a { justify-self:start; padding:.5rem 0 .8rem; font-weight:650; color:var(--muted); text-decoration:none; border-bottom:3px solid transparent; }
 .tabs a[aria-current], .tabs a:hover { color:var(--accent); border-color:currentColor; }
 .grid { background:white; border-radius:var(--radius); border:1px solid var(--line); }
 .card { padding:.8rem 1rem; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.85rem; overflow-wrap:anywhere; }
@@ -41,5 +41,8 @@
 @media(max-width:44rem) {
   .card { grid-template-columns:minmax(0,1fr) auto; padding:.75rem; gap:.5rem; }
   .icon { display:none; }
-  .tabs { gap:.3rem 1rem; font-size:.9rem; }
+  .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem 1rem; font-size:.9rem; }
 }
+.card > span.icon { width: 42px; height: 42px; }
+.card[aria-hidden] .heading h2 { width: 60%; min-height: 1.3em; }
+.card[aria-hidden] :is(.snippet, .metadata) { min-height: 1.55em; }

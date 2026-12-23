@@ -46,7 +46,8 @@ export function NoteDetail({ id }: { id: string }) {
   }>();
   const [data, setData] = useState<Detail>();
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState("");
+  const busy = Boolean(pending);
   const [reader, setReader] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
@@ -58,7 +59,7 @@ export function NoteDetail({ id }: { id: string }) {
     return () => abort.abort();
   }, [path]);
   async function update(action: string, body?: unknown) {
-    setBusy(true);
+    setPending(action);
     setError("");
     try {
       await api(path + action, { method: "PUT", body });
@@ -66,7 +67,7 @@ export function NoteDetail({ id }: { id: string }) {
     } catch (e) {
       setError(message(e));
     } finally {
-      setBusy(false);
+      setPending("");
     }
   }
   if (!data) return <p role="status">{error || "Loading material…"}</p>;
@@ -84,7 +85,7 @@ export function NoteDetail({ id }: { id: string }) {
       aria-pressed={author.following}
       onClick={() => update("/follow?enabled=" + !author.following)}
     >
-      {author.following ? "Following" : "Follow"}
+      {pending.startsWith("/follow") ? "Updating…" : author.following ? "Following" : "Follow"}
     </button>
   );
   const subjects = (note.subject || "")
@@ -138,7 +139,7 @@ export function NoteDetail({ id }: { id: string }) {
           disabled={busy}
           onClick={() => update("/bookmark?enabled=" + !author.saved)}
         >
-          <ReaderIcon name="save" filled={author.saved} />
+          {pending.startsWith("/bookmark") ? "Saving…" : <ReaderIcon name="save" filled={author.saved} />}
         </button>
       )}
     </>
