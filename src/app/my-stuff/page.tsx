@@ -1,3 +1,4 @@
+import { LibrarySkeleton } from "@/features/library/LibrarySkeleton";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LibraryListings } from "@/features/library/LibraryListings";
@@ -12,6 +13,6 @@ export default function MyStuffPage() {
       <div><h1>My Stuff &amp; Saved Library</h1><p className="muted">Manage your study notes, campus listings and bookmarks.</p></div>
       <Link className="button" href="/upload">+ Create new listing</Link>
     </header>
-    <Suspense fallback={<p>Loading listings…</p>}><LibraryListings /></Suspense>
+    <Suspense fallback={<LibrarySkeleton />}><LibraryListings /></Suspense>
   </section>;
 }

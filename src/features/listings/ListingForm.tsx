@@ -40,6 +40,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
   const existing = !removed && listing?.assetId && (listing.scope === "CAMPUS_MARKETPLACE") === physical;
   const editingPublished = original?.status === "APPROVED";
   const busy = Boolean(progress);
+  const [submitting, setSubmitting] = useState<"draft" | "publish">();
 
   async function select(selection: File[]) {
     if (!selection.length) return;
@@ -67,6 +68,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     event.preventDefault();
     if (busy || (scope !== "EXPLORE" && campusLocked)) return;
     const publish = editingPublished || ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "publish";
+    setSubmitting(publish ? "publish" : "draft");
     const values = new FormData(event.currentTarget);
     setProgress("Saving…");
     setNotice(undefined);
@@ -124,7 +126,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       setNotice({ text: next.status === "PENDING" ? "Sent for review." : editingPublished ? "Changes saved." : publish ? "Listing published." : "Draft saved.", error: false });
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : message(error), error: true });
-    } finally { setProgress(""); setProgressPercent(undefined); }
+    } finally { setSubmitting(undefined); setProgress(""); setProgressPercent(undefined); }
   }
 
   if (listing && !editingPublished && !["DRAFT", "REJECTED"].includes(listing.status)) return <div className="stack">
@@ -189,8 +191,8 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     {(files.length > 0 || existing) && <button type="button" disabled={busy} className="secondary"
       onClick={() => { setFiles([]); setRemoved(true); }}>Remove attachment</button>}
     {!storageEnabled && <p className="muted">Cloud uploads are unavailable.{campusMaterials ? " Try again later to upload notes." : " You can save the listing details as a draft."}</p>}
-    <div className="row">{!editingPublished && <button className="secondary" disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="draft">Save draft</button>}
-      <button disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="publish">{editingPublished ? "Save changes" : "Create listing"}</button></div>
+    <div className="row">{!editingPublished && <button className="secondary" disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="draft">{busy && submitting === "draft" ? "Saving…" : "Save draft"}</button>}
+      <button disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="publish">{busy && submitting === "publish" ? "Submitting…" : editingPublished ? "Save changes" : "Create listing"}</button></div>
     {progress && <UploadProgress label={progress} percent={progressPercent} />}
     {notice && <Feedback error={notice.error}>{notice.text} {listing && <Link href={listing.status === "DRAFT" ? "/my-stuff?tab=drafts" : "/my-stuff"}>My Stuff</Link>}</Feedback>}
   </form>;

@@ -11,6 +11,8 @@ import { ExpandableMedia } from "@/features/listings/ListingMedia";
 import { PickupMap } from "@/features/listings/PickupLocation";
 import { scopeLabels, type Listing, type Scope } from "@/features/listings/model";
 import { Feedback } from "@/ui/Feedback";
+import { PendingResults } from "@/ui/Skeleton";
+import { LibrarySkeleton } from "./LibrarySkeleton";
 import SavedNotes from "./SavedNotes";
 import { AccountActivity } from "./AccountActivity";
 import { DeleteListingDialog } from "./DeleteListingDialog";
@@ -24,86 +26,88 @@ export function LibraryListings() {
   const tab = useSearchParams().get("tab");
   const [member, setMember] = useState<Member | null>();
   const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     const abort = new AbortController();
     currentMember(abort.signal).then(value => { if (!abort.signal.aborted) setMember(value ?? null); })
       .catch(cause => { if (!abort.signal.aborted) setError(message(cause)); });
     return () => abort.abort();
-  }, []);
-  if (error) return <Feedback error>{error}</Feedback>;
-  if (member === undefined) return <Feedback>Loading your library…</Feedback>;
-  if (!member) return <p><Link href="/account">Sign in</Link> to manage your listings.</p>;
-  return <ListingBrowser tab={tab} memberId={member.id} />;
+  }, [retry]);
+  if (error) return <Feedback error>{error} <button onClick={() => { setError(""); setRetry(retry + 1); }}>Retry</button></Feedback>;
+  if (member === null) return <p><Link href="/account">Sign in</Link> to manage your listings.</p>;
+  return <ListingBrowser tab={tab} memberId={member?.id} />;
 }
 
-function ListingBrowser({ tab, memberId }: { tab: string | null; memberId: string }) {
+function ListingBrowser({ tab, memberId }: { tab: string | null; memberId?: string }) {
   const active = tab === "drafts" || tab === "saved" || tab === "activity" ? tab : "published";
   const drafts = active === "drafts";
   const [revision, setRevision] = useState(0);
-  const counts = useLibraryCounts(revision);
+  const counts = useLibraryCounts(revision, !!memberId);
+  const [page, setPage] = useState(0);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("ALL");
   return <>
-    {counts && <div className={styles.stats}>
-      <span><b>{counts.published}</b> Published</span>
-      <span><b>{counts.views?.toLocaleString()}</b> Note views</span>
-      <span><b>{counts.saved}</b> Saved</span>
-    </div>}
+    <div className={styles.stats}>
+      <span><b>{counts?.published ?? "—"}</b> Published</span>
+      <span><b>{counts?.views?.toLocaleString() ?? "—"}</b> Note views</span>
+      <span><b>{counts?.saved ?? "—"}</b> Saved</span>
+    </div>
     <nav className={styles.tabs} aria-label="My Stuff sections">
       {[{ key: "published", name: counts?.pending ? "Published & pending" : "Published", count: counts && counts.published + counts.pending },
         { key: "drafts", name: "Drafts", count: counts?.drafts },
         { key: "saved", name: "Saved Notes", count: counts?.saved },
         { key: "activity", name: "Account activity", count: undefined }].map(item =>
-        <Link key={item.key} href={"?tab=" + item.key} scroll={false}
+        <Link key={item.key} href={"?tab=" + item.key} scroll={false} onClick={() => setPage(0)}
           aria-current={active === item.key ? "page" : undefined}>{item.name}{item.count !== undefined && ` (${item.count})`}</Link>)}
     </nav>
-    {active === "saved" ? <SavedNotes /> : active === "activity" ? <AccountActivity memberId={memberId} /> : <>
+    {active === "saved" ? (memberId ? <SavedNotes /> : <LibrarySkeleton />) : active === "activity" ? (memberId ? <AccountActivity memberId={memberId} /> : <LibrarySkeleton />) : <>
     <div className={styles.filters}>
       <label>Search by title<input type="search" value={title} maxLength={120}
-        onChange={event => setTitle(event.target.value)} /></label>
+        onChange={event => { setPage(0); setTitle(event.target.value); }} /></label>
       <div className={styles.pills} role="group" aria-label="Category">
         {(Object.keys(categories) as Category[]).map(key => <button key={key} type="button"
-          aria-pressed={category === key} onClick={() => setCategory(key)}>{categories[key]}</button>)}
+          aria-pressed={category === key} onClick={() => { setPage(0); setCategory(key); }}>{categories[key]}</button>)}
       </div>
     </div>
-    <Results key={JSON.stringify([drafts, category, title.trim()])} drafts={drafts} title={title.trim()}
-      scope={category === "ALL" ? undefined : category} onChange={() => setRevision(value => value + 1)} />
+    {memberId ? <Results key={String(drafts)} page={page} setPage={setPage} drafts={drafts} title={title.trim()}
+      scope={category === "ALL" ? undefined : category} onChange={() => setRevision(value => value + 1)} /> : <LibrarySkeleton />}
     </>}
   </>;
 }
 
-function Results({ drafts, title, scope, onChange }: {
-  drafts: boolean; title: string; scope?: Scope; onChange: () => void;
+function Results({ page, setPage, drafts, title, scope, onChange }: {
+  page: number; setPage: (page: number) => void; drafts: boolean; title: string; scope?: Scope; onChange: () => void;
 }) {
-  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [revision, setRevision] = useState(0);
   const [items, setItems] = useState<Listing[]>();
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Listing>();
   useEffect(() => {
     const abort = new AbortController();
-    setItems(undefined);
+    setLoading(true);
     setError("");
     const query = new URLSearchParams({ drafts: String(drafts), page: String(page), title });
     if (scope) query.set("scope", scope);
     const timer = window.setTimeout(() => {
       api<Listing[]>("/listings/mine?" + query, { signal: abort.signal })
         .then(rows => { if (!abort.signal.aborted) setItems(rows); })
-        .catch(cause => { if (!abort.signal.aborted) setError(message(cause)); });
+        .catch(cause => { if (!abort.signal.aborted) setError(message(cause)); })
+        .finally(() => { if (!abort.signal.aborted) setLoading(false); });
     }, title ? 180 : 0);
     return () => { clearTimeout(timer); abort.abort(); };
   }, [drafts, page, title, scope, revision]);
 
-  if (error) return <Feedback error>{error}</Feedback>;
-  if (!items) return <Feedback>Loading listings…</Feedback>;
+  if (error) return <Feedback error>{error} <button onClick={() => setRevision(value => value + 1)}>Retry</button></Feedback>;
+  if (!items) return <LibrarySkeleton />;
   if (!items.length && !page) return <div className={styles.empty}>
     <h2>{title || scope ? "No matching listings" : drafts ? "No drafts yet" : "No listings yet"}</h2>
     {title || scope ? <p>Try another title or category.</p> : <Link href="/upload">Create a listing</Link>}
   </div>;
   return <>
-    <div className={styles.grid}>
+    <PendingResults busy={loading}><div className={styles.grid}>
       {items.slice(0, 20).map(item => <ListingCard key={item.id} item={item} onDelete={() => setSelected(item)} />)}
-    </div>
+    </div></PendingResults>
     {(page > 0 || items.length > 20) && <div className="row">
       <button className="secondary" disabled={!page} onClick={() => setPage(page - 1)}>Previous page</button>
       <button className="secondary" disabled={items.length <= 20} onClick={() => setPage(page + 1)}>Next page</button>

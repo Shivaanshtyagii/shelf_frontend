@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Feedback } from "@/ui/Feedback";
+import { SkeletonBlock } from "@/ui/Skeleton";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
 export function PdfReader({ src, name, close, initialPage = 1 }: {
@@ -18,11 +20,19 @@ export function PdfReader({ src, name, close, initialPage = 1 }: {
   </dialog>;
 }
 
-export function PdfPages({ src, initialPage = 1, onOpen, onMetadata, toolbar, footer }: {
+type PageProps = {
   src: string; initialPage?: number; onOpen?: (page: number) => void;
   toolbar?: React.ReactNode; footer?: React.ReactNode;
   onMetadata?: (metadata: { language?: string; pages: number }) => void;
-}) {
+};
+
+export function PdfPages(props: PageProps) {
+  const [retry, setRetry] = useState(0);
+  return <RenderedPages key={props.src + ":" + retry} {...props} retry={() => setRetry(retry + 1)} />;
+}
+
+function RenderedPages({ src, initialPage = 1, onOpen, onMetadata, toolbar, footer, retry }: PageProps & { retry: () => void }) {
+  const [rendered, setRendered] = useState<number>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
   const [number, setNumber] = useState(initialPage);
@@ -63,17 +73,19 @@ export function PdfPages({ src, initialPage = 1, onOpen, onMetadata, toolbar, fo
       node.height = Math.ceil(view.height);
       render = page.render({ canvasContext: node.getContext("2d")!, viewport: view });
       await render.promise;
+      if (active) setRendered(number);
     }).catch(() => { if (active) setError("Could not display this page."); });
     return () => { active = false; render?.cancel(); };
   }, [pdf, number, onOpen]);
-  const pageCanvas = <canvas ref={canvas} aria-label={"PDF page " + number} />;
-  const controls = (error ? <p role="alert">{error}</p> : !pdf ? <p role="status">Loading PDF…</p> : <div className="row">
+  const ready = rendered === number;
+  const pageCanvas = <>{!ready && !error && <SkeletonBlock shape="frame" />}<canvas className="media-fade" data-ready={ready && !error} ref={canvas} aria-label={"PDF page " + number} /></>;
+  const controls = (error ? <Feedback error>{error} <button onClick={retry}>Retry</button></Feedback> : !pdf ? <p role="status">Loading PDF…</p> : <div className="row">
       <button type="button" className="secondary" disabled={number === 1} onClick={() => setNumber(number - 1)}>Previous</button>
       <span aria-live="polite">Page {number} of {pdf.numPages}</span>
       <button type="button" className="secondary" disabled={number === pdf.numPages} onClick={() => setNumber(number + 1)}>Next</button>
     </div>);
   if (onOpen) return <>
-    <button className="note-page" type="button" aria-label="Open PDF viewer" onClick={() => onOpen(number)}>
+    <button className="note-page" aria-busy={!ready && !error} type="button" aria-label="Open PDF viewer" onClick={() => onOpen(number)}>
       {pageCanvas}
     </button>
     <div className="note-pager">{controls}</div>
@@ -81,7 +93,7 @@ export function PdfPages({ src, initialPage = 1, onOpen, onMetadata, toolbar, fo
   if (toolbar) return <><div className="document-stage">
     {pdf && <span className="document-page-count">Page {number} of {pdf.numPages}</span>}
     <div className="document-tools">{toolbar}</div>
-    <div className="reader-page">{pageCanvas}</div></div>
+    <div className="reader-page" aria-busy={!ready && !error}>{pageCanvas}</div></div>
     <div className="document-footer">{footer}{controls}</div></>;
-  return <>{controls}<div className="reader-page">{pageCanvas}</div></>;
+  return <>{controls}<div className="reader-page" aria-busy={!ready && !error}>{pageCanvas}</div></>;
 }
