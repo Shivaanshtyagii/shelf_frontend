@@ -1,0 +1,1606 @@
+{
+  "JEE Main": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ],
+    "Aptitude": [],
+    "Drawing": [],
+    "Planning": []
+  },
+  "JEE Advanced": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ]
+  },
+  "BITSAT": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ],
+    "English Proficiency": [],
+    "Logical Reasoning": []
+  },
+  "VITEEE": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ]
+  },
+  "SRMJEEE": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ]
+  },
+  "MET": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ]
+  },
+  "COMEDK UGET": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ]
+  },
+  "WBJEE": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ]
+  },
+  "MHT CET": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ],
+    "Biology": [
+      "Botany",
+      "Zoology"
+    ]
+  },
+  "KCET": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ],
+    "Biology": [
+      "Botany",
+      "Zoology"
+    ]
+  },
+  "KEAM": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ],
+    "Biology": [
+      "Botany",
+      "Zoology"
+    ]
+  },
+  "TG EAPCET": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [
+      "Algebra",
+      "Calculus",
+      "Coordinate Geometry",
+      "Trigonometry",
+      "Vectors and 3D Geometry",
+      "Probability and Statistics"
+    ],
+    "Biology": [
+      "Botany",
+      "Zoology"
+    ]
+  },
+  "NEET UG": {
+    "Physics": [
+      "Mechanics",
+      "Thermodynamics",
+      "Electromagnetism",
+      "Optics",
+      "Modern Physics"
+    ],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Biology": [
+      "Botany",
+      "Zoology"
+    ]
+  },
+  "NEET PG": {
+    "Anatomy": [],
+    "Physiology": [],
+    "Biochemistry": [],
+    "Pathology": [],
+    "Pharmacology": [],
+    "Microbiology": [],
+    "Forensic Medicine": [],
+    "Community Medicine": [],
+    "Medicine": [],
+    "Surgery": [],
+    "Obstetrics and Gynaecology": [],
+    "Paediatrics": [],
+    "ENT": [],
+    "Ophthalmology": []
+  },
+  "NEET MDS": {
+    "Dental Anatomy": [],
+    "Oral Pathology": [],
+    "Prosthodontics": [],
+    "Orthodontics": [],
+    "Periodontics": [],
+    "Oral Surgery": []
+  },
+  "INI CET": {
+    "Anatomy": [],
+    "Physiology": [],
+    "Biochemistry": [],
+    "Pathology": [],
+    "Pharmacology": [],
+    "Microbiology": [],
+    "Forensic Medicine": [],
+    "Community Medicine": [],
+    "Medicine": [],
+    "Surgery": [],
+    "Obstetrics and Gynaecology": [],
+    "Paediatrics": [],
+    "ENT": [],
+    "Ophthalmology": []
+  },
+  "INI SS": {},
+  "NEET SS": {},
+  "AIIMS B.Sc Nursing": {
+    "Physics": [],
+    "Chemistry": [],
+    "Biology": [],
+    "General Knowledge": []
+  },
+  "GPAT": {
+    "Pharmaceutics": [],
+    "Pharmacology": [],
+    "Pharmaceutical Chemistry": [],
+    "Pharmacognosy": []
+  },
+  "CUET UG": {
+    "English": [],
+    "Hindi": [],
+    "General Aptitude Test": [],
+    "Physics": [],
+    "Chemistry": [
+      "Physical Chemistry",
+      "Organic Chemistry",
+      "Inorganic Chemistry"
+    ],
+    "Mathematics": [],
+    "Biology": [],
+    "Accountancy": [],
+    "Business Studies": [],
+    "Economics": [],
+    "History": [],
+    "Political Science": [],
+    "Geography": [],
+    "Psychology": [],
+    "Sociology": [],
+    "Computer Science": []
+  },
+  "CUET PG": {
+    "Chemistry": [],
+    "Physics": [],
+    "Mathematics": [],
+    "Economics": [],
+    "Commerce": [],
+    "Computer Science": [],
+    "English": [],
+    "Political Science": [],
+    "History": [],
+    "Life Sciences": []
+  },
+  "IIT JAM": {
+    "Biotechnology": [],
+    "Chemistry": [],
+    "Economics": [],
+    "Geology": [],
+    "Mathematics": [],
+    "Mathematical Statistics": [],
+    "Physics": []
+  },
+  "NEST": {
+    "Physics": [],
+    "Chemistry": [],
+    "Mathematics": [],
+    "Biology": []
+  },
+  "IISER IAT": {
+    "Physics": [],
+    "Chemistry": [],
+    "Mathematics": [],
+    "Biology": []
+  },
+  "IPU CET": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "SET": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "NPAT": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "Christ University Entrance Test": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "SSC CGL": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "SSC CHSL": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "SSC MTS": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "SSC CPO": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "SSC GD": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "SSC JE": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Technical discipline (post-specific)": [],
+    "Engineering Mechanics": [],
+    "Strength of Materials": [],
+    "Thermodynamics": [],
+    "Fluid Mechanics": [],
+    "Heat Transfer": [],
+    "Manufacturing": [],
+    "Machine Design": [],
+    "Structural Engineering": [],
+    "Geotechnical Engineering": [],
+    "Environmental Engineering": [],
+    "Transportation": [],
+    "Surveying": [],
+    "Hydraulics": [],
+    "Circuit Theory": [],
+    "Electrical Machines": [],
+    "Power Systems": [],
+    "Control Systems": [],
+    "Power Electronics": [],
+    "Analog Electronics": [],
+    "Digital Electronics": [],
+    "Signals and Systems": [],
+    "Communication": []
+  },
+  "SSC Stenographer": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "UPSSSC PET": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "State Police Recruitment": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "EPFO Recruitment": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "UPSC CSE": {
+    "Essay": [],
+    "General Studies": [
+      "History",
+      "Geography",
+      "Polity",
+      "Economy",
+      "Environment",
+      "Science and Technology"
+    ],
+    "Optional subject (where applicable)": [],
+    "Current Affairs": [],
+    "Aptitude": []
+  },
+  "UPSC IFoS": {
+    "Essay": [],
+    "General Studies": [
+      "History",
+      "Geography",
+      "Polity",
+      "Economy",
+      "Environment",
+      "Science and Technology"
+    ],
+    "Optional subject (where applicable)": [],
+    "Current Affairs": [],
+    "Aptitude": []
+  },
+  "UPPSC PCS": {
+    "Essay": [],
+    "General Studies": [
+      "History",
+      "Geography",
+      "Polity",
+      "Economy",
+      "Environment",
+      "Science and Technology"
+    ],
+    "Optional subject (where applicable)": [],
+    "Current Affairs": [],
+    "Aptitude": []
+  },
+  "BPSC": {
+    "Essay": [],
+    "General Studies": [
+      "History",
+      "Geography",
+      "Polity",
+      "Economy",
+      "Environment",
+      "Science and Technology"
+    ],
+    "Optional subject (where applicable)": [],
+    "Current Affairs": [],
+    "Aptitude": []
+  },
+  "MPPSC": {
+    "Essay": [],
+    "General Studies": [
+      "History",
+      "Geography",
+      "Polity",
+      "Economy",
+      "Environment",
+      "Science and Technology"
+    ],
+    "Optional subject (where applicable)": [],
+    "Current Affairs": [],
+    "Aptitude": []
+  },
+  "RPSC RAS": {
+    "Essay": [],
+    "General Studies": [
+      "History",
+      "Geography",
+      "Polity",
+      "Economy",
+      "Environment",
+      "Science and Technology"
+    ],
+    "Optional subject (where applicable)": [],
+    "Current Affairs": [],
+    "Aptitude": []
+  },
+  "GPSC": {
+    "Essay": [],
+    "General Studies": [
+      "History",
+      "Geography",
+      "Polity",
+      "Economy",
+      "Environment",
+      "Science and Technology"
+    ],
+    "Optional subject (where applicable)": [],
+    "Current Affairs": [],
+    "Aptitude": []
+  },
+  "MPSC": {
+    "Essay": [],
+    "General Studies": [
+      "History",
+      "Geography",
+      "Polity",
+      "Economy",
+      "Environment",
+      "Science and Technology"
+    ],
+    "Optional subject (where applicable)": [],
+    "Current Affairs": [],
+    "Aptitude": []
+  },
+  "GATE": {
+    "Process Calculations": [],
+    "Thermodynamics": [],
+    "Fluid Mechanics": [],
+    "Heat Transfer": [],
+    "Mass Transfer": [],
+    "Reaction Engineering": [],
+    "Process Control": [],
+    "Plant Design": [],
+    "Engineering Mechanics": [],
+    "Strength of Materials": [],
+    "Manufacturing": [],
+    "Machine Design": [],
+    "Structural Engineering": [],
+    "Geotechnical Engineering": [],
+    "Environmental Engineering": [],
+    "Transportation": [],
+    "Surveying": [],
+    "Hydraulics": [],
+    "Programming": [],
+    "Data Structures": [],
+    "Algorithms": [],
+    "Operating Systems": [],
+    "DBMS": [],
+    "Computer Networks": [],
+    "Computer Organization": [],
+    "Circuit Theory": [],
+    "Electrical Machines": [],
+    "Power Systems": [],
+    "Control Systems": [],
+    "Power Electronics": [],
+    "Analog Electronics": [],
+    "Digital Electronics": [],
+    "Signals and Systems": [],
+    "Communication": [],
+    "Measurements": [],
+    "Sensors": []
+  },
+  "UPSC ESE": {
+    "Engineering Mechanics": [],
+    "Strength of Materials": [],
+    "Thermodynamics": [],
+    "Fluid Mechanics": [],
+    "Heat Transfer": [],
+    "Manufacturing": [],
+    "Machine Design": [],
+    "Structural Engineering": [],
+    "Geotechnical Engineering": [],
+    "Environmental Engineering": [],
+    "Transportation": [],
+    "Surveying": [],
+    "Hydraulics": [],
+    "Circuit Theory": [],
+    "Electrical Machines": [],
+    "Power Systems": [],
+    "Control Systems": [],
+    "Power Electronics": [],
+    "Analog Electronics": [],
+    "Digital Electronics": [],
+    "Signals and Systems": [],
+    "Communication": []
+  },
+  "ISRO Scientist Engineer": {
+    "Process Calculations": [],
+    "Thermodynamics": [],
+    "Fluid Mechanics": [],
+    "Heat Transfer": [],
+    "Mass Transfer": [],
+    "Reaction Engineering": [],
+    "Process Control": [],
+    "Plant Design": [],
+    "Engineering Mechanics": [],
+    "Strength of Materials": [],
+    "Manufacturing": [],
+    "Machine Design": [],
+    "Structural Engineering": [],
+    "Geotechnical Engineering": [],
+    "Environmental Engineering": [],
+    "Transportation": [],
+    "Surveying": [],
+    "Hydraulics": [],
+    "Programming": [],
+    "Data Structures": [],
+    "Algorithms": [],
+    "Operating Systems": [],
+    "DBMS": [],
+    "Computer Networks": [],
+    "Computer Organization": [],
+    "Circuit Theory": [],
+    "Electrical Machines": [],
+    "Power Systems": [],
+    "Control Systems": [],
+    "Power Electronics": [],
+    "Analog Electronics": [],
+    "Digital Electronics": [],
+    "Signals and Systems": [],
+    "Communication": [],
+    "Measurements": [],
+    "Sensors": []
+  },
+  "BARC OCES DGFS": {
+    "Process Calculations": [],
+    "Thermodynamics": [],
+    "Fluid Mechanics": [],
+    "Heat Transfer": [],
+    "Mass Transfer": [],
+    "Reaction Engineering": [],
+    "Process Control": [],
+    "Plant Design": [],
+    "Engineering Mechanics": [],
+    "Strength of Materials": [],
+    "Manufacturing": [],
+    "Machine Design": [],
+    "Structural Engineering": [],
+    "Geotechnical Engineering": [],
+    "Environmental Engineering": [],
+    "Transportation": [],
+    "Surveying": [],
+    "Hydraulics": [],
+    "Programming": [],
+    "Data Structures": [],
+    "Algorithms": [],
+    "Operating Systems": [],
+    "DBMS": [],
+    "Computer Networks": [],
+    "Computer Organization": [],
+    "Circuit Theory": [],
+    "Electrical Machines": [],
+    "Power Systems": [],
+    "Control Systems": [],
+    "Power Electronics": [],
+    "Analog Electronics": [],
+    "Digital Electronics": [],
+    "Signals and Systems": [],
+    "Communication": [],
+    "Measurements": [],
+    "Sensors": []
+  },
+  "DRDO RAC": {
+    "Process Calculations": [],
+    "Thermodynamics": [],
+    "Fluid Mechanics": [],
+    "Heat Transfer": [],
+    "Mass Transfer": [],
+    "Reaction Engineering": [],
+    "Process Control": [],
+    "Plant Design": [],
+    "Engineering Mechanics": [],
+    "Strength of Materials": [],
+    "Manufacturing": [],
+    "Machine Design": [],
+    "Structural Engineering": [],
+    "Geotechnical Engineering": [],
+    "Environmental Engineering": [],
+    "Transportation": [],
+    "Surveying": [],
+    "Hydraulics": [],
+    "Programming": [],
+    "Data Structures": [],
+    "Algorithms": [],
+    "Operating Systems": [],
+    "DBMS": [],
+    "Computer Networks": [],
+    "Computer Organization": [],
+    "Circuit Theory": [],
+    "Electrical Machines": [],
+    "Power Systems": [],
+    "Control Systems": [],
+    "Power Electronics": [],
+    "Analog Electronics": [],
+    "Digital Electronics": [],
+    "Signals and Systems": [],
+    "Communication": [],
+    "Measurements": [],
+    "Sensors": []
+  },
+  "RRB JE": {
+    "Engineering Mechanics": [],
+    "Strength of Materials": [],
+    "Thermodynamics": [],
+    "Fluid Mechanics": [],
+    "Heat Transfer": [],
+    "Manufacturing": [],
+    "Machine Design": [],
+    "Structural Engineering": [],
+    "Geotechnical Engineering": [],
+    "Environmental Engineering": [],
+    "Transportation": [],
+    "Surveying": [],
+    "Hydraulics": [],
+    "Circuit Theory": [],
+    "Electrical Machines": [],
+    "Power Systems": [],
+    "Control Systems": [],
+    "Power Electronics": [],
+    "Analog Electronics": [],
+    "Digital Electronics": [],
+    "Signals and Systems": [],
+    "Communication": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Technical discipline (post-specific)": [],
+    "Quantitative Aptitude": []
+  },
+  "PSU Recruitment through GATE": {
+    "Process Calculations": [],
+    "Thermodynamics": [],
+    "Fluid Mechanics": [],
+    "Heat Transfer": [],
+    "Mass Transfer": [],
+    "Reaction Engineering": [],
+    "Process Control": [],
+    "Plant Design": [],
+    "Engineering Mechanics": [],
+    "Strength of Materials": [],
+    "Manufacturing": [],
+    "Machine Design": [],
+    "Structural Engineering": [],
+    "Geotechnical Engineering": [],
+    "Environmental Engineering": [],
+    "Transportation": [],
+    "Surveying": [],
+    "Hydraulics": [],
+    "Programming": [],
+    "Data Structures": [],
+    "Algorithms": [],
+    "Operating Systems": [],
+    "DBMS": [],
+    "Computer Networks": [],
+    "Computer Organization": [],
+    "Circuit Theory": [],
+    "Electrical Machines": [],
+    "Power Systems": [],
+    "Control Systems": [],
+    "Power Electronics": [],
+    "Analog Electronics": [],
+    "Digital Electronics": [],
+    "Signals and Systems": [],
+    "Communication": [],
+    "Measurements": [],
+    "Sensors": []
+  },
+  "IBPS PO": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "IBPS Clerk (CSA)": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "IBPS SO": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "IBPS RRB": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "SBI PO": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "SBI Clerk": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "SBI SO": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "RBI Grade B": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": [],
+    "Economics": [],
+    "Finance and Management": []
+  },
+  "RBI Assistant": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "NABARD Grade A": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": [],
+    "Economics": [],
+    "Finance and Management": []
+  },
+  "LIC AAO": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "NIACL AO": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": []
+  },
+  "SEBI Grade A": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Banking and Financial Awareness": [],
+    "Economics": [],
+    "Finance and Management": []
+  },
+  "CAT": {
+    "Verbal Ability and Reading Comprehension": [],
+    "Data Interpretation and Logical Reasoning": [],
+    "Quantitative Ability": []
+  },
+  "XAT": {
+    "Verbal and Logical Ability": [],
+    "Decision Making": [],
+    "Quantitative Ability and Data Interpretation": [],
+    "General Knowledge": []
+  },
+  "CMAT": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "MAT": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "SNAP": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "NMAT": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "MAH MBA CET": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "MICAT": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "ATMA": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "IPMAT": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "JIPMAT": {
+    "Quantitative Aptitude": [],
+    "Verbal Ability": [],
+    "Logical Reasoning": [],
+    "Data Interpretation": []
+  },
+  "GMAT": {
+    "Quantitative Reasoning": [],
+    "Verbal Reasoning": [],
+    "Data Insights": []
+  },
+  "NDA": {
+    "Mathematics": [],
+    "General Ability Test": [
+      "English",
+      "General Knowledge"
+    ]
+  },
+  "CDS": {
+    "English": [],
+    "General Knowledge": [],
+    "Elementary Mathematics (except OTA)": []
+  },
+  "AFCAT": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "CAPF AC": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "Army Agniveer": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "Navy Agniveer": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "Air Force Agniveervayu": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "INET (when notified)": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "Coast Guard CGEPT": {
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Quantitative Aptitude": []
+  },
+  "RRB NTPC": {
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Quantitative Aptitude": []
+  },
+  "RRB Group D": {
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Quantitative Aptitude": []
+  },
+  "RRB ALP": {
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Technical discipline (post-specific)": [],
+    "Quantitative Aptitude": []
+  },
+  "RRB Technician": {
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": [],
+    "Technical discipline (post-specific)": []
+  },
+  "RRB Paramedical": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "RPF SI": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "RPF Constable": {
+    "Quantitative Aptitude": [],
+    "Reasoning": [],
+    "English Language": [],
+    "General Awareness": []
+  },
+  "CA Foundation": {
+    "Accounting": [],
+    "Business Laws": [],
+    "Quantitative Aptitude": [],
+    "Business Economics": []
+  },
+  "CA Intermediate": {
+    "Advanced Accounting": [],
+    "Corporate and Other Laws": [],
+    "Taxation": [],
+    "Cost and Management Accounting": [],
+    "Auditing and Ethics": [],
+    "Financial Management and Strategic Management": []
+  },
+  "CA Final": {
+    "Accounting": [],
+    "Financial Management": [],
+    "Taxation": [],
+    "Business Law": [],
+    "Audit": [],
+    "Cost and Management Accounting": []
+  },
+  "CMA Foundation": {
+    "Accounting": [],
+    "Financial Management": [],
+    "Taxation": [],
+    "Business Law": [],
+    "Audit": [],
+    "Cost and Management Accounting": []
+  },
+  "CMA Intermediate": {
+    "Accounting": [],
+    "Financial Management": [],
+    "Taxation": [],
+    "Business Law": [],
+    "Audit": [],
+    "Cost and Management Accounting": []
+  },
+  "CMA Final": {
+    "Accounting": [],
+    "Financial Management": [],
+    "Taxation": [],
+    "Business Law": [],
+    "Audit": [],
+    "Cost and Management Accounting": []
+  },
+  "CSEET": {
+    "Company Law": [],
+    "Business Communication": [],
+    "Corporate Governance": [],
+    "Business Economics": []
+  },
+  "CS Executive": {
+    "Company Law": [],
+    "Business Communication": [],
+    "Corporate Governance": [],
+    "Business Economics": []
+  },
+  "CS Professional": {
+    "Company Law": [],
+    "Business Communication": [],
+    "Corporate Governance": [],
+    "Business Economics": []
+  },
+  "ACCA": {
+    "Accounting": [],
+    "Financial Management": [],
+    "Taxation": [],
+    "Business Law": [],
+    "Audit": [],
+    "Cost and Management Accounting": []
+  },
+  "CFA": {
+    "Ethics": [],
+    "Quantitative Methods": [],
+    "Financial Markets": [],
+    "Risk Management": [],
+    "Portfolio Management": []
+  },
+  "FRM": {
+    "Ethics": [],
+    "Quantitative Methods": [],
+    "Financial Markets": [],
+    "Risk Management": [],
+    "Portfolio Management": []
+  },
+  "CPA": {
+    "Accounting": [],
+    "Financial Management": [],
+    "Taxation": [],
+    "Business Law": [],
+    "Audit": [],
+    "Cost and Management Accounting": []
+  },
+  "CLAT UG": {
+    "English": [],
+    "Legal Reasoning": [],
+    "Logical Reasoning": [],
+    "Current Affairs": [],
+    "General Knowledge": [],
+    "Quantitative Techniques": []
+  },
+  "CLAT PG": {
+    "Constitutional Law": [],
+    "Jurisprudence": [],
+    "Contract Law": [],
+    "Criminal Law": [],
+    "Other Law Subjects": []
+  },
+  "AILET": {
+    "English": [],
+    "Legal Reasoning": [],
+    "Logical Reasoning": [],
+    "Current Affairs": [],
+    "General Knowledge": []
+  },
+  "MH CET Law": {
+    "English": [],
+    "Legal Reasoning": [],
+    "Logical Reasoning": [],
+    "Current Affairs": [],
+    "General Knowledge": []
+  },
+  "SLAT": {
+    "English": [],
+    "Legal Reasoning": [],
+    "Logical Reasoning": [],
+    "Current Affairs": [],
+    "General Knowledge": []
+  },
+  "AP LAWCET": {
+    "English": [],
+    "Legal Reasoning": [],
+    "Logical Reasoning": [],
+    "Current Affairs": [],
+    "General Knowledge": []
+  },
+  "TG LAWCET": {
+    "English": [],
+    "Legal Reasoning": [],
+    "Logical Reasoning": [],
+    "Current Affairs": [],
+    "General Knowledge": []
+  },
+  "CUET Law (applicable programmes)": {
+    "English": [],
+    "Legal Reasoning": [],
+    "Logical Reasoning": [],
+    "Current Affairs": [],
+    "General Knowledge": []
+  },
+  "UGC NET": {
+    "Paper 1": [
+      "Teaching Aptitude",
+      "Research Aptitude",
+      "Reasoning",
+      "ICT"
+    ],
+    "Paper 2": [
+      "Commerce",
+      "Management",
+      "English",
+      "Economics",
+      "Education",
+      "Computer Science"
+    ]
+  },
+  "CSIR NET": {
+    "General Aptitude": [],
+    "Chemical Sciences": [],
+    "Life Sciences": [],
+    "Mathematical Sciences": [],
+    "Physical Sciences": [],
+    "Earth Sciences": []
+  },
+  "CTET": {
+    "Child Development and Pedagogy": [],
+    "Language I": [],
+    "Language II": [],
+    "Mathematics": [],
+    "Environmental Studies": [],
+    "Science": [],
+    "Social Studies": []
+  },
+  "State TET": {
+    "Child Development and Pedagogy": [],
+    "Language I": [],
+    "Language II": [],
+    "Mathematics": [],
+    "Environmental Studies": [],
+    "Science": [],
+    "Social Studies": []
+  },
+  "SET/SLET": {
+    "Subject-specific knowledge": [],
+    "General Aptitude": []
+  },
+  "KVS Recruitment": {
+    "Subject-specific knowledge": [],
+    "General Aptitude": []
+  },
+  "DSSSB Teaching": {
+    "Subject-specific knowledge": [],
+    "General Aptitude": []
+  },
+  "ICMR BRET": {
+    "Subject-specific knowledge": [],
+    "General Aptitude": []
+  },
+  "DBT BET": {
+    "Subject-specific knowledge": [],
+    "General Aptitude": []
+  },
+  "GRE": {
+    "Verbal Reasoning": [],
+    "Quantitative Reasoning": [],
+    "Analytical Writing": []
+  },
+  "IELTS": {
+    "Reading": [],
+    "Writing": [],
+    "Listening": [],
+    "Speaking": []
+  },
+  "TOEFL iBT": {
+    "Reading": [],
+    "Writing": [],
+    "Listening": [],
+    "Speaking": []
+  },
+  "PTE Academic": {
+    "Reading": [],
+    "Writing": [],
+    "Listening": [],
+    "Speaking": []
+  },
+  "SAT": {
+    "Reading and Writing": [],
+    "Math": []
+  },
+  "ACT": {},
+  "Duolingo English Test": {
+    "Reading": [],
+    "Writing": [],
+    "Listening": [],
+    "Speaking": []
+  },
+  "OET": {
+    "Reading": [],
+    "Writing": [],
+    "Listening": [],
+    "Speaking": []
+  },
+  "LSAT": {},
+  "MCAT": {
+    "Biological and Biochemical Foundations": [],
+    "Chemical and Physical Foundations": [],
+    "Psychological and Social Foundations": [],
+    "Critical Analysis and Reasoning": []
+  },
+  "NID DAT": {
+    "Drawing": [],
+    "Visual Reasoning": [],
+    "Spatial Ability": [],
+    "Design Aptitude": [],
+    "General Awareness": []
+  },
+  "UCEED": {
+    "Drawing": [],
+    "Visual Reasoning": [],
+    "Spatial Ability": [],
+    "Design Aptitude": [],
+    "General Awareness": []
+  },
+  "CEED": {
+    "Drawing": [],
+    "Visual Reasoning": [],
+    "Spatial Ability": [],
+    "Design Aptitude": [],
+    "General Awareness": []
+  },
+  "NIFT Entrance": {
+    "Drawing": [],
+    "Visual Reasoning": [],
+    "Spatial Ability": [],
+    "Design Aptitude": [],
+    "General Awareness": []
+  },
+  "NATA": {
+    "Drawing": [],
+    "Visual Reasoning": [],
+    "Spatial Ability": [],
+    "Design Aptitude": [],
+    "General Awareness": [],
+    "Mathematics": []
+  },
+  "JEE Main Paper 2A": {
+    "Drawing": [],
+    "Visual Reasoning": [],
+    "Spatial Ability": [],
+    "Design Aptitude": [],
+    "General Awareness": [],
+    "Mathematics": []
+  },
+  "JEE Main Paper 2B": {
+    "Drawing": [],
+    "Visual Reasoning": [],
+    "Spatial Ability": [],
+    "Design Aptitude": [],
+    "General Awareness": [],
+    "Mathematics": []
+  },
+  "AAT": {
+    "Drawing": [],
+    "Visual Reasoning": [],
+    "Spatial Ability": [],
+    "Design Aptitude": [],
+    "General Awareness": []
+  },
+  "AWS Certification": {
+    "Cloud Fundamentals": [],
+    "Networking": [],
+    "Security": [],
+    "Compute": [],
+    "Storage": []
+  },
+  "Microsoft Azure Certification": {
+    "Cloud Fundamentals": [],
+    "Networking": [],
+    "Security": [],
+    "Compute": [],
+    "Storage": []
+  },
+  "Google Cloud Certification": {
+    "Cloud Fundamentals": [],
+    "Networking": [],
+    "Security": [],
+    "Compute": [],
+    "Storage": []
+  },
+  "Cisco CCNA": {
+    "Networking": [],
+    "Hardware": [],
+    "Security": [],
+    "Troubleshooting": []
+  },
+  "CompTIA A+": {
+    "Networking": [],
+    "Hardware": [],
+    "Security": [],
+    "Troubleshooting": []
+  },
+  "PMP": {
+    "Project Management": [],
+    "Planning": [],
+    "Risk": [],
+    "Agile": []
+  },
+  "CAPM": {
+    "Project Management": [],
+    "Planning": [],
+    "Risk": [],
+    "Agile": []
+  },
+  "Six Sigma": {
+    "DMAIC": [],
+    "Statistics": [],
+    "Process Improvement": [],
+    "Quality Tools": []
+  },
+  "NPTEL": {},
+  "SWAYAM": {},
+  "Autodesk Certification": {
+    "CAD": [],
+    "3D Modeling": [],
+    "Engineering Drawing": []
+  },
+  "SOF IMO": {
+    "Algebra": [],
+    "Geometry": [],
+    "Number Theory": [],
+    "Combinatorics": []
+  },
+  "SOF NSO": {
+    "Physics": [],
+    "Chemistry": [],
+    "Biology": [],
+    "Reasoning": []
+  },
+  "SOF IEO": {
+    "English Grammar": [],
+    "Vocabulary": [],
+    "Reading": []
+  },
+  "IOQM": {
+    "Algebra": [],
+    "Geometry": [],
+    "Number Theory": [],
+    "Combinatorics": []
+  },
+  "RMO": {
+    "Algebra": [],
+    "Geometry": [],
+    "Number Theory": [],
+    "Combinatorics": []
+  },
+  "INMO": {
+    "Algebra": [],
+    "Geometry": [],
+    "Number Theory": [],
+    "Combinatorics": []
+  },
+  "NSEJS": {
+    "Physics": [],
+    "Chemistry": [],
+    "Biology": [],
+    "Reasoning": []
+  },
+  "NSEP": {
+    "Physics": []
+  },
+  "NSEC": {
+    "Chemistry": []
+  },
+  "NSEB": {
+    "Biology": []
+  },
+  "NSEA": {
+    "Astronomy": [],
+    "Physics": [],
+    "Mathematics": []
+  },
+  "NMMS": {
+    "Mental Ability": [],
+    "Scholastic Aptitude": []
+  },
+  "JEECUP": {
+    "Mathematics": [],
+    "Physics": [],
+    "Chemistry": []
+  },
+  "Delhi CET (where applicable)": {
+    "Mathematics": [],
+    "Physics": [],
+    "Chemistry": []
+  },
+  "Bihar DCECE": {
+    "Mathematics": [],
+    "Physics": [],
+    "Chemistry": []
+  },
+  "AP POLYCET": {
+    "Mathematics": [],
+    "Physics": [],
+    "Chemistry": []
+  },
+  "TG POLYCET": {
+    "Mathematics": [],
+    "Physics": [],
+    "Chemistry": []
+  },
+  "JEXPO (where applicable)": {
+    "Mathematics": [],
+    "Physics": [],
+    "Chemistry": []
+  }
+}

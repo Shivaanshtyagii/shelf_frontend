@@ -5,9 +5,13 @@ import { uploadRequest, type TransferProgress } from "@/lib/upload-request";
 
 type Plan = { multipart: boolean; targets: { offset: number; sizeBytes: number; url: string }[] };
 
-export async function uploadFile(file: File, photo: boolean, onStage: (value: string) => void, onProgress: TransferProgress, signal?: ClientModeration) {
+export async function uploadFile(file: File, photo: boolean, events: {
+  onPart: (index: number, count: number) => void;
+  onChecking: () => void;
+  onProgress: TransferProgress;
+}, signal?: ClientModeration) {
   if (photo || file.size <= 8 * 1024 ** 2) {
-    return uploadAsset(file, photo ? "PHOTO" : "PDF", onProgress, signal);
+    return uploadAsset(file, photo ? "PHOTO" : "PDF", events.onProgress, signal);
   }
   const { id } = await api<{ id: string }>("/documents", { method: "POST",
     body: { type: "PDF", clientModerationSignals: signal, files: [{ mimeType: "application/pdf", sizeBytes: file.size }] } });
@@ -16,12 +20,12 @@ export async function uploadFile(file: File, photo: boolean, onStage: (value: st
   const plan = await api<Plan>(input + "/urls", { method: "POST" });
   const etags: string[] = [];
   for (const [index, target] of plan.targets.entries()) {
-    onStage("Uploading part " + (index + 1) + " of " + plan.targets.length + "…");
+    events.onPart(index + 1, plan.targets.length);
     const response = await uploadRequest(target.url, {
       method: "PUT",
       body: file.slice(target.offset, target.offset + target.sizeBytes),
       headers: plan.multipart ? undefined : new Headers({ "Content-Type": "application/pdf" }),
-      onProgress: loaded => onProgress(target.offset + loaded, file.size),
+      onProgress: loaded => events.onProgress(target.offset + loaded, file.size),
     });
     if (response.status < 200 || response.status >= 300) throw new Error("The file upload failed. Please retry.");
     if (plan.multipart) {
@@ -30,7 +34,7 @@ export async function uploadFile(file: File, photo: boolean, onStage: (value: st
       etags.push(etag);
     }
   }
-  onStage("Checking your document…");
+  events.onChecking();
   await api(input + "/complete", { method: "POST", body: { etags } });
   for (let attempt = 0; attempt < 180; attempt++) {
     const doc = await api<{ status: string; errorReason?: string }>(path);

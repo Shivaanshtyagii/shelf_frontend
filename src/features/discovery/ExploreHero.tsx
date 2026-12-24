@@ -1,11 +1,11 @@
 import { HeroNoteDeck } from "./HeroNoteDeck";
 
-export const quickFilters = [
-  { label: "PYQs", pattern: /\b(?:pyqs?|past papers?|previous[- ]year(?:s)?(?: questions?)?)\b/i },
-  { label: "Lab Manuals", pattern: /\blab[- ]manuals?\b/i },
-  { label: "Cheatsheets", pattern: /\bcheat[- ]?sheets?\b/i },
-  { label: "Handwritten", pattern: /\bhand[- ]?written\b/i },
-  { label: "Mid-Sem", pattern: /\bmid[- ]?sem(?:ester|s)?\b/i },
+const quickFilters = [
+  { label: "PYQs", query: "PYQs OR PYQ OR previous year OR past papers" },
+  { label: "Lab Manuals", query: "lab manual OR lab manuals" },
+  { label: "Cheatsheets", query: "cheatsheet OR cheatsheets OR cheat sheet" },
+  { label: "Handwritten", query: "handwritten" },
+  { label: "Mid-Sem", query: "mid sem OR mid semester" },
 ] as const;
 
 export type QuickFilter = (typeof quickFilters)[number];

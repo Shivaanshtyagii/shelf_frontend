@@ -8,6 +8,8 @@ export const materialTypes = {
 } as const;
 
 export type Card = {
+  examName?: string | null;
+  topics?: string[] | null;
   ownerId?: string;
   customMaterialType?: string | null;
   branch?: string | null;
@@ -23,7 +25,11 @@ export type Card = {
 export type Listing = Card & {
   ownerId: string; institutionId: string | null; assetId: string | null; status: ListingStatus; scanInProgress?: boolean; revision: number;
 };
-export type ListingPage = { items: Card[]; page: number; hasNext: boolean; totalPages: number; filters?: { branches: string[]; semesters: number[] } | null };
+export type ListingPage = {
+  items: Card[]; page: number; hasNext: boolean; totalPages: number;
+  filters?: { branches: string[]; semesters: number[] } | null;
+  exploreFilters?: { exams: string[]; subjects: string[]; topics: string[] } | null;
+};
 
 export const scopeLabels: Record<Scope, string> = {
   EXPLORE: "Explore", CAMPUS_MATERIALS: "Campus Materials", CAMPUS_MARKETPLACE: "Campus Marketplace",

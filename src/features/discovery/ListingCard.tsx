@@ -45,7 +45,7 @@ export function ListingCard({ item, preview, owned, marketplaceCategory }: { ite
           className="listing-cover" loading="lazy" onError={() => setFailedCover(cover)} />}
       </div>
       <div className="listing-body">
-        <div className="listing-meta"><span>{physical ? marketplaceCategory ?? "Uncategorized" : item.subject}</span>{preview && <span className="tag">Preview</span>}</div>
+        <div className="listing-meta"><span>{physical ? marketplaceCategory ?? "Uncategorized" : [item.examName, item.subject].filter(Boolean).join(" · ")}</span>{preview && <span className="tag">Preview</span>}</div>
         <h3>{item.title}</h3>
         {physical && <p className="listing-extra">{details}</p>}
         <p className={physical ? "market-description" : undefined}>{item.description}</p>
