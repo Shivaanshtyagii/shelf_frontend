@@ -94,7 +94,9 @@ export function NoteDetail({ id }: { id: string }) {
     .filter(Boolean);
   const level = subjects.find((part) => /^class \d{1,2}$/i.test(part));
   const tags = [
+    note.examName,
     ...subjects,
+    ...(note.topics ?? []),
     note.customMaterialType ||
       (note.materialType && materialTypes[note.materialType]),
     note.branch,

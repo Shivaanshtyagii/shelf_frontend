@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
 import { materialTypes, scopeLabels, type Listing, type Scope } from "./model";
-import { UploadProgress } from "@/ui/UploadProgress";
+import { UploadProgress, type ProgressState } from "@/ui/UploadProgress";
 import { Feedback } from "@/ui/Feedback";
 import { ListingMedia, SelectedMedia } from "./ListingMedia";
+import { ExploreFields } from "./ExploreFields";
 import { ListingBranchField } from "./ListingBranchField";
 import { MarketplaceCategoryFields } from "./MarketplaceCategoryFields";
 import { itemConditions, saleTypes, useMarketplaceCatalog } from "./marketplace";
@@ -16,22 +17,26 @@ import { makePdf } from "./pdf";
 import { scanUpload, type ClientModeration } from "@/lib/client-moderation";
 import { uploadFile } from "./upload-file";
 
+const allTypes = Object.entries(materialTypes);
+const isSemesterPaper = (type?: string | null) => type === "MID_SEM" || type === "END_SEM";
+const exploreTypes = allTypes.filter(([key]) => !isSemesterPaper(key));
+
 export function ListingForm({ storageEnabled, original }: { storageEnabled: boolean; original?: Listing }) {
   const [scope, setScope] = useState<Scope>(original?.scope ?? "EXPLORE");
-  const [materialType, setMaterialType] = useState<string>(original?.materialType ?? "");
-  const [progressPercent, setProgressPercent] = useState<number>();
+  const [materialType, setMaterialType] = useState<string>(original?.scope === "EXPLORE" && isSemesterPaper(original.materialType) ? "" : original?.materialType ?? "");
   const [branch, setBranch] = useState(original?.branch ?? "");
   const [selling, setSelling] = useState((original?.priceMinor ?? 0) > 0);
   const [listing, setListing] = useState(original);
   const [files, setFiles] = useState<File[]>([]);
   const [removed, setRemoved] = useState(false);
   const [location, setLocation] = useState<{ address: string; placeId?: string | null }>({ address: original?.pickupLocation ?? "", placeId: original?.pickupPlaceId });
-  const [progress, setProgress] = useState("");
+  const [progress, setProgress] = useState<ProgressState>();
   const [notice, setNotice] = useState<{ text: string; error: boolean }>();
   const scans = useRef(new WeakMap<File, ClientModeration>());
   const uploaded = useRef(new WeakMap<File, string>());
   const verification = useCollegeVerification();
   const campusLocked = verification.state?.status !== "VERIFIED";
+  const explore = scope === "EXPLORE";
   const campusMaterials = scope === "CAMPUS_MATERIALS";
   const physical = scope === "CAMPUS_MARKETPLACE";
   const { catalog, error: catalogError } = useMarketplaceCatalog(physical && !campusLocked);
@@ -45,7 +50,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
   async function select(selection: File[]) {
     if (!selection.length) return;
     setNotice(undefined);
-    setProgress("Preparing attachment…");
+    setProgress({ label: "Preparing attachment…" });
     try {
       if (physical) {
         if (selection.length > 12 || selection.some(f => !["image/jpeg", "image/png"].includes(f.type) || f.size > 8_000_000))
@@ -61,7 +66,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       setFiles(selection);
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : "Could not prepare these files.", error: true });
-    } finally { setProgress(""); setProgressPercent(undefined); }
+    } finally { setProgress(undefined); }
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -70,9 +75,13 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     const publish = editingPublished || ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "publish";
     setSubmitting(publish ? "publish" : "draft");
     const values = new FormData(event.currentTarget);
-    setProgress("Saving…");
+    setProgress({ label: "Checking listing details…" });
     setNotice(undefined);
     try {
+      const topics = values.getAll("topics").map(value => String(value).trim());
+      if (explore && new Set(topics.map(topic => topic.toLowerCase())).size !== topics.length) {
+        throw new Error("Choose each topic only once.");
+      }
       if (!physical && materialType === "OTHER" && !String(values.get("customMaterialType") ?? "").trim()) {
         throw new Error("Enter a custom material type.");
       }
@@ -83,41 +92,51 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
         : "Cloud uploads are unavailable. Remove the attachment to save details only.");
       if (publish && !files.length && !existing) throw new Error("Choose an attachment before creating the listing.");
       if (files.length) {
-        setProgress("Checking title and description…");
+        setProgress({ label: "Checking title and description…" });
         await api("/listings/check-text", { method: "POST", body: {
           title: values.get("title"), description: values.get("description"),
         } });
       }
       const ids: string[] = [];
       const clientModerationSignals: ClientModeration[] = [];
-      for (const file of files) {
-        setProgress("Scanning for explicit content…");
-        const result = scans.current.get(file) ?? await scanUpload(file);
+      for (const [index, file] of files.entries()) {
+        const label = "Scanning for explicit content…";
+        setProgress({ label, detail: physical ? `Photo ${index + 1} of ${files.length}` : "Preparing PDF scan" });
+        const result = scans.current.get(file) ?? await scanUpload(file, (page, count) => {
+          setProgress({ label, detail: `Checking sample page ${page} of ${count}` });
+        });
         scans.current.set(file, result);
         clientModerationSignals.push(result);
       }
-      const totalBytes = files.reduce((total, file) => total + file.size, 0);
+      const pending = files.filter(file => !uploaded.current.has(file));
+      const totalBytes = pending.reduce((sum, file) => sum + file.size, 0);
       let completedBytes = 0;
-      for (const file of files) {
-        let id = uploaded.current.get(file);
-        if (!id) {
-          setProgress("Uploading attachments…");
-          id = await uploadFile(file, physical, stage => {
-            setProgress(stage);
-            if (stage === "Checking your document…") setProgressPercent(undefined);
-          }, (loaded, total) => {
-            setProgressPercent(Math.floor(100 * (completedBytes + file.size * loaded / total) / totalBytes));
-          }, scans.current.get(file));
-          uploaded.current.set(file, id);
-        }
-        ids.push(id);
+      for (const [index, file] of pending.entries()) {
+        const label = physical ? "Uploading photos…" : "Uploading PDF…";
+        let detail = physical ? `Photo ${index + 1} of ${pending.length}` : undefined;
+        const report = (loaded: number, total: number) => {
+          const sent = completedBytes + file.size * (loaded / total);
+          const percent = Math.min(100, Math.floor(100 * sent / totalBytes));
+          setProgress({ label, percent, detail: percent === 100 ? "Waiting for upload confirmation…" : detail });
+        };
+        report(0, file.size);
+        const id = await uploadFile(file, physical, {
+          onPart: (part, count) => {
+            detail = `Part ${part} of ${count}`;
+            setProgress(current => current && { ...current, detail });
+          },
+          onProgress: report,
+          onChecking: () => setProgress({ label: "Verifying uploaded PDF…" }),
+        }, scans.current.get(file));
+        uploaded.current.set(file, id);
         completedBytes += file.size;
       }
-      setProgress("Saving listing…");
-      setProgressPercent(undefined);
+      ids.push(...files.map(file => uploaded.current.get(file)!));
+      setProgress({ label: editingPublished ? "Saving changes…" : publish ? "Creating listing…" : "Saving draft…" });
       const next = await api<Listing>(listing ? "/listings/" + listing.id : "/listings", {
         method: listing ? "PUT" : "POST",
         body: { scope, branch: campusMaterials ? branch.trim() : undefined,
+          examName: explore ? values.get("examName") : null, topics: explore ? topics : null,
           semester: values.get("semester") ? Number(values.get("semester")) : null,
           itemCondition: values.get("itemCondition") || null, materialType: physical ? null : materialType, customMaterialType: !physical && materialType === "OTHER" ? values.get("customMaterialType") : null, title: values.get("title"), subject: physical ? undefined : values.get("subject"),
           marketplaceItemCode: physical ? values.get("item") || original?.marketplaceItemCode || null : null,
@@ -132,7 +151,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       setNotice({ text: next.status === "PENDING" ? "Checking upload…" : editingPublished ? "Changes saved." : publish ? "Listing published." : "Draft saved.", error: false });
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : message(error), error: true });
-    } finally { setSubmitting(undefined); setProgress(""); setProgressPercent(undefined); }
+    } finally { setSubmitting(undefined); setProgress(undefined); }
   }
 
   if (listing && !editingPublished && !["DRAFT", "REJECTED"].includes(listing.status)) return <div className="stack">
@@ -148,6 +167,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
             locked && verification.state ? <Link href="/account">🔒 {name} · Set college</Link> :
             <button type="button" aria-pressed={scope === key} disabled={locked} onClick={() => {
               if (physical !== (destination === "CAMPUS_MARKETPLACE")) setFiles([]);
+              if (destination === "EXPLORE" && isSemesterPaper(materialType)) setMaterialType("");
               setScope(destination);
             }}>{destination === "EXPLORE" ? "🌐 Explore (Public) · Open to all" : (destination === "CAMPUS_MATERIALS" ? "📚 " : "🏪 ") + name}</button>}
         </div>;
@@ -159,11 +179,12 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     <label>{physical ? "Product name" : "Title"}<input name="title" required maxLength={120} disabled={busy} defaultValue={original?.title} /></label>
     {!physical && <label>Material type<select name="materialType" required disabled={busy} value={materialType} onChange={event => setMaterialType(event.target.value)}>
       <option value="" disabled>Choose a material type</option>
-      {Object.entries(materialTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      {(explore ? exploreTypes : allTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>}
     {!physical && materialType === "OTHER" && <label>Custom material type<input name="customMaterialType" required
       maxLength={80} disabled={busy} defaultValue={original?.customMaterialType ?? ""} /></label>}
-    {!physical && <label>Subject<input name="subject" required disabled={busy} maxLength={80} defaultValue={original?.subject} /></label>}
+    {explore && <ExploreFields original={original} disabled={busy} />}
+    {campusMaterials && <label>Subject<input name="subject" required disabled={busy} maxLength={80} defaultValue={original?.subject} /></label>}
     {campusMaterials && <ListingBranchField collegeCode={campusLocked ? null : verification.state?.code}
       value={branch} onChange={setBranch} disabled={busy || campusLocked} />}
     {campusMaterials && <label>Semester<input required disabled={busy} type="number" min="1" max="99" name="semester" defaultValue={original?.semester ?? ""} /></label>}
@@ -181,13 +202,14 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
         {Object.entries(saleTypes).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
       </select></label>
     </fieldset>}
-    {campusMaterials && <fieldset className="material-pricing" disabled={busy}>
+    {!physical && <fieldset className="material-pricing" disabled={busy}>
       <legend>Pricing</legend>
       <label><input type="radio" name="pricing" checked={!selling} onChange={() => setSelling(false)} /> Free</label>
       <label><input type="radio" name="pricing" checked={selling} onChange={() => setSelling(true)} /> Sell</label>
     </fieldset>}
-    {(physical ? saleType !== "GIVEAWAY" : !campusMaterials || selling) && <label>{campusMaterials || physical ? "Price in ₹" : "Price in ₹ (optional)"}<input name="price" type="number" required={campusMaterials || physical} min={campusMaterials || physical ? "0.01" : "0"} max="100000" step="0.01" disabled={busy}
-      defaultValue={original?.priceMinor ? original.priceMinor / 100 : ""} />{!campusMaterials && !physical && <small>Set a price if you want to sell.</small>}</label>}
+    {(physical ? saleType !== "GIVEAWAY" : selling) && <label>Price in ₹
+      <input name="price" type="number" required min="0.01" max="100000" step="0.01" disabled={busy}
+        defaultValue={original?.priceMinor ? original.priceMinor / 100 : ""} /></label>}
     {physical && <PickupLocation value={location} onChange={setLocation} disabled={busy} />}
     <label>Description<textarea name="description" rows={4} required maxLength={2000} disabled={busy} defaultValue={original?.description} /></label>
     <label>{physical ? "Product photos" : "Notes (PDF or images)"}<input type="file" multiple disabled={busy}
@@ -199,7 +221,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
     {!storageEnabled && <p className="muted">Cloud uploads are unavailable.{campusMaterials ? " Try again later to upload notes." : " You can save the listing details as a draft."}</p>}
     <div className="row">{!editingPublished && <button className="secondary" disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="draft">{busy && submitting === "draft" ? "Saving…" : "Save draft"}</button>}
       <button disabled={busy || (scope !== "EXPLORE" && campusLocked)} type="submit" value="publish">{busy && submitting === "publish" ? "Submitting…" : editingPublished ? "Save changes" : "Create listing"}</button></div>
-    {progress && <UploadProgress label={progress} percent={progressPercent} />}
+    {progress && <UploadProgress floating {...progress} />}
     {notice && <Feedback error={notice.error}>{notice.text} {listing && <Link href={listing.status === "DRAFT" ? "/my-stuff?tab=drafts" : "/my-stuff"}>My Stuff</Link>}</Feedback>}
   </form>;
 }

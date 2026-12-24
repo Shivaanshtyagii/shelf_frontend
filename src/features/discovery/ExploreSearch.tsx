@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const placeholders = [
-  "Search by topic or title…",
-  "Try ‘Operating Systems PYQs’…",
-  "Try ‘DSA Cheatsheet’…",
+  "Exam, subject, topic or title…",
+  "Try ‘JEE Main Physics’…",
+  "Try ‘Organic Chemistry’…",
   "Try ‘Lab Manual’…",
 ];
 

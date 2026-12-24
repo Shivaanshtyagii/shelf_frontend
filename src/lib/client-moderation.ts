@@ -20,7 +20,7 @@ async function classifier() {
   return model;
 }
 
-export async function scanUpload(file: File): Promise<ClientModeration> {
+export async function scanUpload(file: File, onSample?: (index: number, total: number) => void): Promise<ClientModeration> {
   const sampledPages: number[] = [];
   let maxScore = 0;
   try {
@@ -41,7 +41,9 @@ export async function scanUpload(file: File): Promise<ClientModeration> {
         const task = pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false });
         try {
           const pdf = await task.promise;
-          for (const number of samplePages(pdf.numPages)) {
+          const pages = samplePages(pdf.numPages);
+          for (const [index, number] of pages.entries()) {
+            onSample?.(index + 1, pages.length);
             const page = await pdf.getPage(number);
             const viewport = page.getViewport({ scale: 1 });
             const view = page.getViewport({ scale: Math.min(1, 1024 / Math.max(viewport.width, viewport.height)) });

@@ -18,7 +18,7 @@ import { MarketplaceFilters, type MarketplaceQuery } from "./MarketplaceFilters"
 import { useMarketplaceCatalog } from "@/features/listings/marketplace";
 import "./discovery.css";
 
-type Query = MarketplaceQuery & { subject: string; materialType: string; branch: string; semester: string; page: number };
+type Query = MarketplaceQuery & { exam?: string; topic?: string; subject: string; materialType: string; branch: string; semester: string; page: number };
 
 export function Discovery({ scope, initialSearch = "", shell = false }: { scope: Scope; initialSearch?: string; shell?: boolean }) {
   const national = scope === "EXPLORE";
@@ -63,6 +63,8 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
     if (shell) return;
     const abort = new AbortController();
     const parameters = new URLSearchParams({ q: query.q, subject: query.subject, sort: query.sort, page: String(query.page) });
+    if (query.exam) parameters.set("exam", query.exam);
+    if (query.topic) parameters.set("topic", query.topic);
     if (query.branch) parameters.set("branch", query.branch);
     if (query.semester) parameters.set("semester", query.semester);
     if (query.materialType) parameters.set("materialType", query.materialType);
@@ -92,25 +94,44 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
   function toggleFilter(filter: QuickFilter) {
     const next = quickFilter === filter ? undefined : filter;
     setQuickFilter(next);
-    setSearch(next?.label ?? query.q);
+    setSearch(next?.label ?? "");
+    update({ ...query, q: next?.query ?? "", page: 0 });
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     resources.current?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
   }
 
-  const showPreviews = national && !!page && !page.items.length && !error && !loadedQuery.q && !loadedQuery.subject && loadedQuery.page === 0;
-  const availableCards = showPreviews ? previews : error ? [] : page?.items ?? [];
-  const cards = quickFilter
-    ? availableCards.filter(card => quickFilter.pattern.test([card.title, card.subject, card.description].join(" ")))
-    : availableCards;
+  const showPreviews = national && !!page && !page.items.length && !error && !loadedQuery.q && !loadedQuery.exam && !loadedQuery.subject && !loadedQuery.topic && loadedQuery.page === 0;
+  const cards = showPreviews ? previews : error ? [] : page?.items ?? [];
+
+  function applyExplore(changes: Partial<Pick<Query, "exam" | "subject" | "topic" | "sort">>) {
+    const q = quickFilter && search === quickFilter.label ? quickFilter.query : search.trim();
+    update({ ...query, ...changes, q, page: 0 });
+  }
+
+  function exploreSelect(name: "exam" | "subject" | "topic", label: string, options: string[] = []) {
+    const selected = query[name] ?? "";
+    return <label>{label}
+      <select name={name} value={selected} disabled={loading && name !== "exam"} onChange={event => {
+        const value = event.target.value;
+        if (name === "exam") applyExplore({ exam: value, subject: "", topic: "" });
+        else if (name === "subject") applyExplore({ subject: value, topic: "" });
+        else applyExplore({ topic: value });
+      }}>
+        <option value="">All {name}s</option>
+        {selected && !options.includes(selected) && <option>{selected}</option>}
+        {options.map(option => <option key={option}>{option}</option>)}
+      </select>
+    </label>;
+  }
 
   if (!national && error?.status === 409) return <CampusCollegePicker onSaved={() => {
     api<Profile>("/account/profile").then(profile => setCollegeName(profile.collegeName ?? undefined)).catch(() => {});
     update({ ...query, page: 0 });
   }} />;
 
-  const sortField = <label>Sort <select name="sort" defaultValue={query.sort} onChange={campusMaterials ? event => filterMaterials({ sort: event.target.value }) : undefined}>
+  const sortField = <label>Sort <select name="sort" value={query.sort} onChange={event => (national ? applyExplore : filterMaterials)({ sort: event.target.value })}>
     <option value="RELEVANCE">Relevance</option><option value="NEWEST">Newest</option>
-    {!national && <><option value="PRICE_LOW">Price, low to high</option><option value="PRICE_HIGH">Price, high to low</option></>}
+    <option value="PRICE_LOW">Price, low to high</option><option value="PRICE_HIGH">Price, high to low</option>
   </select></label>;
 
   return (
@@ -139,15 +160,12 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
         {sortField}
       </div> : <form className="search-bar" onSubmit={(event) => {
         event.preventDefault();
-        const fields = new FormData(event.currentTarget);
-        const q = String(fields.get("q")).trim();
-        setQuickFilter(undefined);
-        setSearch(q);
-        update({ ...query, q, subject: String(fields.get("subject") ?? "").trim(), sort: String(fields.get("sort")), page: 0 });
+        applyExplore({});
       }}>
-        {national ? <ExploreSearch value={search} onChange={setSearch} /> :
-          <label className="search-main">Search <input name="q" type="search" placeholder="Search by topic or title" maxLength={120} /></label>}
-        {national && <label>Subject <input name="subject" placeholder="All subjects" maxLength={80} /></label>}
+        <ExploreSearch value={search} onChange={value => { setQuickFilter(undefined); setSearch(value); }} />
+        {exploreSelect("exam", "Exam", page?.exploreFilters?.exams)}
+        {exploreSelect("subject", "Subject", page?.exploreFilters?.subjects)}
+        {exploreSelect("topic", "Topics", page?.exploreFilters?.topics)}
         {sortField}
         <button type="submit">Search</button>
       </form>}
@@ -156,9 +174,9 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
         <Link href="/account">{error.status === 401 ? "Sign in" : "Edit profile"}</Link>}</Feedback>}
       {showPreviews && cards.length > 0 && <p className="muted">Sample resources to preview the marketplace.</p>}
       {!!cards.length && <PendingResults busy={loading}><div className="cards">{cards.map((card) => <ListingCard key={card.id} item={card} preview={showPreviews} marketplaceCategory={catalog.find(row => row.code === card.marketplaceItemCode)?.category} owned={!!viewerId && card.ownerId === viewerId} />)}</div></PendingResults>}
-      {!loading && !error && !cards.length && (quickFilter
-        ? <Empty title="No matching resources on this page.">Submit the search to look across Academic Resources.</Empty>
-        : <Empty title="No matching resources.">{campusMaterials || marketplace ? "Try a different combination of filters." : "Try another search or subject."}</Empty>)}
+      {!loading && !error && !cards.length && <Empty title="No matching resources.">
+        Try another search or combination of filters.
+      </Empty>}
       {!error && page && <Pagination page={query.page} totalPages={page.totalPages ?? 0}
         onChange={nextPage => {
           update({ ...query, page: nextPage });

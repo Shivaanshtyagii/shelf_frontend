@@ -17,7 +17,7 @@ export function SiteFooter() {
                 <li><Link href="/">Explore</Link></li>
                 <li><Link href="/college">Your College</Link></li>
                 <li><Link href="/campus-marketplace">Campus Marketplace</Link></li>
-                <li><Link href="/upload">Upload / Scan</Link></li>
+                <li><Link href="/upload">Upload</Link></li>
               </ul>
             </div>
             <div>
