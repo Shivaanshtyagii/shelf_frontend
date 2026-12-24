@@ -3,20 +3,24 @@
 import { api } from "@/lib/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ProfileAvatar } from "./profile/ProfileAvatar";
 import { currentMember, profilePhotoChanged } from "./session";
 import type { Member } from "./model";
 
-export function AccountMenu() {
-  const menu = useRef<HTMLDetailsElement>(null);
+const HeaderMember = createContext<Member | null | undefined>(undefined);
+
+export function useHeaderMember() {
+  return useContext(HeaderMember);
+}
+
+export function HeaderSession({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const [member, setMember] = useState<Member>();
+  const [member, setMember] = useState<Member | null>();
   useEffect(() => {
-    if (menu.current) menu.current.open = false;
     const abort = new AbortController();
     function refresh() {
-      currentMember(abort.signal).then(value => { if (!abort.signal.aborted) setMember(value); }).catch(() => {});
+      currentMember(abort.signal).then(value => { if (!abort.signal.aborted) setMember(value ?? null); }).catch(() => {});
     }
     refresh();
     window.addEventListener(profilePhotoChanged, refresh);
@@ -24,6 +28,17 @@ export function AccountMenu() {
       abort.abort();
       window.removeEventListener(profilePhotoChanged, refresh);
     };
+  }, [path]);
+
+  return <HeaderMember.Provider value={member}>{children}</HeaderMember.Provider>;
+}
+
+export function AccountMenu() {
+  const member = useHeaderMember();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const path = usePathname();
+  useEffect(() => {
+    if (menu.current) menu.current.open = false;
   }, [path]);
 
   const [unread, setUnread] = useState(0);

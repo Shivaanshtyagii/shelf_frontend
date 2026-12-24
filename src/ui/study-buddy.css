@@ -1,0 +1,72 @@
+.study-buddy {
+  display: grid;
+  grid-template-columns: 2.65rem 1fr;
+  align-items: center;
+  gap: .3rem;
+  position: relative;
+  pointer-events: none;
+  white-space: normal;
+  font: 550 .8rem/1.4 system-ui, sans-serif;
+  color: #1b5242;
+}
+body:has(dialog[open]) .study-buddy { display: none; }
+.study-buddy > button { grid-column: 1 / -1; justify-self: end; align-self: center; }
+.buddy-guide svg { width: 2.65rem; height: 2.65rem; }
+.study-buddy :is(select, button) {
+  pointer-events: auto;
+  min-height: 2rem;
+  padding: .25rem .45rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: inherit;
+  background-color: #f7faf8;
+  cursor: pointer;
+}
+.study-buddy select { grid-column: 2; width: 100%; padding-right: 1.4rem; }
+.study-buddy .buddy-intro {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 6;
+  width: 15rem;
+  align-items: center;
+  padding: .4rem .25rem .4rem .75rem;
+  background: #e8f2ec;
+  border-radius: var(--radius);
+}
+.buddy-slot:is(:hover, :focus-within) .buddy-intro { display: flex; }
+.study-buddy .buddy-intro button { border: none; background: transparent; width: 2rem; font-size: 1rem; }
+.study-buddy button:hover { background: var(--line); }
+.buddy-head { transform-origin: 36px 42px; transform: rotate(var(--tilt, 0deg)); }
+.buddy-pupil { transform: translate(var(--look-x, 0), var(--look-y, 0)); }
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .buddy-head, .buddy-pupil { transition: transform 140ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .buddy-head, .buddy-pupil { transform: none; }
+}
+.buddy-guide { display: flex; align-items: center; pointer-events: none; }
+.buddy-guide span { display: none; }
+.buddy-guide[data-follow] {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 60;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px #12332a22);
+}
+.buddy-guide[data-follow] svg { width: 52px; height: 52px; }
+.buddy-guide[data-follow] span:not(:empty) {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12rem;
+  padding: .6rem .75rem;
+  background: #f7faf8;
+  border: 1px solid #bcd9c9;
+  border-radius: .9rem .9rem .9rem .25rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.buddy-guide[data-follow] ~ .buddy-intro { visibility: hidden; }

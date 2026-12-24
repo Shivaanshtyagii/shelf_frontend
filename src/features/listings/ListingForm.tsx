@@ -1,5 +1,7 @@
 "use client";
 
+import { buddyReact } from "@/ui/StudyBuddyMascot";
+
 import { CollegeVerificationControl, useCollegeVerification } from "@/features/account/CollegeVerification";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
@@ -145,6 +147,7 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
           pickupLocation: physical ? location.address : null, pickupPlaceId: physical ? location.placeId : null, assetId: ids[0] ?? (existing ? listing?.assetId : null),
           clientModerationSignals, extraPhotoIds: ids.length ? ids.slice(1) : undefined, revision: listing?.revision ?? 0, publish },
       });
+      buddyReact(next.status === "PENDING" ? "alert" : "encouraging");
       setListing(next);
       setFiles([]);
       setRemoved(false);

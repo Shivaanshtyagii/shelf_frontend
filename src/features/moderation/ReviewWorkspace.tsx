@@ -1,5 +1,7 @@
 "use client";
 
+import { buddyReact } from "@/ui/StudyBuddyMascot";
+
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, apiUrl, message } from "@/lib/api";
 import { scopeLabels } from "@/features/listings/model";
@@ -50,8 +52,10 @@ export function ReviewWorkspace() {
     try {
       await api(path, { method: "POST", body });
       await load();
+      buddyReact("encouraging");
       setNotice({ text: "Decision saved.", error: false });
     } catch (error) {
+      buddyReact("alert");
       setNotice({ text: message(error), error: true });
     } finally { setPending(""); }
   }

@@ -216,6 +216,15 @@ button.danger:hover:not(:disabled) { background: #fff0ed; }
 .upload-progress:not(.upload-card) progress { position: fixed; inset: 0 0 auto; z-index: 20; width: 100%; height: .25rem; border: 0; accent-color: var(--accent); pointer-events: none; }
 
 .header-actions { margin-left:auto; display:grid; grid-template-columns:auto auto 11rem; align-items:center; gap:.8rem; white-space:nowrap; }
+.buddy-slot { display: none; }
+@media screen and (min-width: 64rem) and (min-height: 26rem) {
+  .header-actions { grid-template-columns: 7.75rem auto auto 11rem; }
+  .buddy-slot { display: block; height: 2.65rem; }
+}
+@media (min-width: 65rem) and (max-width: 74rem) {
+  .site-header-inner { gap: 1rem; padding-inline: 1rem; }
+  .site-header nav a { padding-inline: .4rem; }
+}
 .header-actions .button { align-self:center; white-space:nowrap; }
 .inbox-link { position:relative; width:2.7rem; padding:0; }
 .inbox-link[aria-current] { background:var(--soft); }

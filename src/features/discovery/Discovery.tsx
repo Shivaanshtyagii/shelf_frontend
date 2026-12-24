@@ -18,7 +18,7 @@ import { MarketplaceFilters, type MarketplaceQuery } from "./MarketplaceFilters"
 import { useMarketplaceCatalog } from "@/features/listings/marketplace";
 import "./discovery.css";
 
-type Query = MarketplaceQuery & { exam?: string; topic?: string; subject: string; materialType: string; branch: string; semester: string; page: number };
+type Query = MarketplaceQuery & { examGroup?: string; exam?: string; topic?: string; subject: string; materialType: string; branch: string; semester: string; page: number };
 
 export function Discovery({ scope, initialSearch = "", shell = false }: { scope: Scope; initialSearch?: string; shell?: boolean }) {
   const national = scope === "EXPLORE";
@@ -63,6 +63,7 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
     if (shell) return;
     const abort = new AbortController();
     const parameters = new URLSearchParams({ q: query.q, subject: query.subject, sort: query.sort, page: String(query.page) });
+    if (query.examGroup) parameters.set("examGroup", query.examGroup);
     if (query.exam) parameters.set("exam", query.exam);
     if (query.topic) parameters.set("topic", query.topic);
     if (query.branch) parameters.set("branch", query.branch);
@@ -94,17 +95,17 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
   function toggleFilter(filter: QuickFilter) {
     const next = quickFilter === filter ? undefined : filter;
     setQuickFilter(next);
-    setSearch(next?.label ?? "");
-    update({ ...query, q: next?.query ?? "", page: 0 });
+    setSearch("");
+    update({ ...query, examGroup: next?.label ?? "", exam: "", subject: "", topic: "", q: "", page: 0 });
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     resources.current?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
   }
 
-  const showPreviews = national && !!page && !page.items.length && !error && !loadedQuery.q && !loadedQuery.exam && !loadedQuery.subject && !loadedQuery.topic && loadedQuery.page === 0;
+  const showPreviews = national && !!page && !page.items.length && !error && !loadedQuery.q && !loadedQuery.examGroup && !loadedQuery.exam && !loadedQuery.subject && !loadedQuery.topic && loadedQuery.page === 0;
   const cards = showPreviews ? previews : error ? [] : page?.items ?? [];
 
   function applyExplore(changes: Partial<Pick<Query, "exam" | "subject" | "topic" | "sort">>) {
-    const q = quickFilter && search === quickFilter.label ? quickFilter.query : search.trim();
+    const q = search.trim();
     update({ ...query, ...changes, q, page: 0 });
   }
 
@@ -175,7 +176,7 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
       {showPreviews && cards.length > 0 && <p className="muted">Sample resources to preview the marketplace.</p>}
       {!!cards.length && <PendingResults busy={loading}><div className="cards">{cards.map((card) => <ListingCard key={card.id} item={card} preview={showPreviews} marketplaceCategory={catalog.find(row => row.code === card.marketplaceItemCode)?.category} owned={!!viewerId && card.ownerId === viewerId} />)}</div></PendingResults>}
       {!loading && !error && !cards.length && <Empty title="No matching resources.">
-        Try another search or combination of filters.
+        Try fewer filters. <button type="button" className="text-button" onClick={() => resources.current?.querySelector<HTMLElement>("input, select")?.focus()}>Back to filters</button>
       </Empty>}
       {!error && page && <Pagination page={query.page} totalPages={page.totalPages ?? 0}
         onChange={nextPage => {

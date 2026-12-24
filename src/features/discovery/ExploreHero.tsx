@@ -1,11 +1,12 @@
 import { HeroNoteDeck } from "./HeroNoteDeck";
 
 const quickFilters = [
-  { label: "PYQs", query: "PYQs OR PYQ OR previous year OR past papers" },
-  { label: "Lab Manuals", query: "lab manual OR lab manuals" },
-  { label: "Cheatsheets", query: "cheatsheet OR cheatsheets OR cheat sheet" },
-  { label: "Handwritten", query: "handwritten" },
-  { label: "Mid-Sem", query: "mid sem OR mid semester" },
+  { label: "JEE" },
+  { label: "NEET" },
+  { label: "CAT" },
+  { label: "GATE" },
+  { label: "UPSC" },
+  { label: "SSC" },
 ] as const;
 
 export type QuickFilter = (typeof quickFilters)[number];
