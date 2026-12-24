@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { MaterialCollegePicker } from "./MaterialCollegePicker";
 import { CampusCollegePicker } from "./CampusCollegePicker";
 import Link from "next/link";
 import { api, ApiError, message } from "@/lib/api";
@@ -18,7 +19,7 @@ import { MarketplaceFilters, type MarketplaceQuery } from "./MarketplaceFilters"
 import { useMarketplaceCatalog } from "@/features/listings/marketplace";
 import "./discovery.css";
 
-type Query = MarketplaceQuery & { examGroup?: string; exam?: string; topic?: string; subject: string; materialType: string; branch: string; semester: string; page: number };
+type Query = MarketplaceQuery & { collegeId?: string | null; examGroup?: string; exam?: string; topic?: string; subject: string; materialType: string; branch: string; semester: string; page: number };
 
 export function Discovery({ scope, initialSearch = "", shell = false }: { scope: Scope; initialSearch?: string; shell?: boolean }) {
   const national = scope === "EXPLORE";
@@ -51,18 +52,20 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
   }, [scope, shell]);
 
   useEffect(() => {
-    if (shell || national) return;
+    if (shell || !marketplace) return;
     const abort = new AbortController();
     api<Profile>("/account/profile", { signal: abort.signal })
       .then(profile => { if (!abort.signal.aborted) setCollegeName(profile.collegeName ?? undefined); })
       .catch(() => {});
     return () => abort.abort();
-  }, [national, shell]);
+  }, [marketplace, shell]);
 
   useEffect(() => {
     if (shell) return;
     const abort = new AbortController();
     const parameters = new URLSearchParams({ q: query.q, subject: query.subject, sort: query.sort, page: String(query.page) });
+    if (query.collegeId === null) parameters.set("allColleges", "true");
+    else if (query.collegeId) parameters.set("collegeId", query.collegeId);
     if (query.examGroup) parameters.set("examGroup", query.examGroup);
     if (query.exam) parameters.set("exam", query.exam);
     if (query.topic) parameters.set("topic", query.topic);
@@ -102,7 +105,8 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
   }
 
   const showPreviews = national && !!page && !page.items.length && !error && !loadedQuery.q && !loadedQuery.examGroup && !loadedQuery.exam && !loadedQuery.subject && !loadedQuery.topic && loadedQuery.page === 0;
-  const cards = showPreviews ? previews : error ? [] : page?.items ?? [];
+  const switchingCollege = campusMaterials && query.collegeId !== loadedQuery.collegeId;
+  const cards = showPreviews ? previews : error || switchingCollege ? [] : page?.items ?? [];
 
   function applyExplore(changes: Partial<Pick<Query, "exam" | "subject" | "topic" | "sort">>) {
     const q = search.trim();
@@ -125,7 +129,7 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
     </label>;
   }
 
-  if (!national && error?.status === 409) return <CampusCollegePicker onSaved={() => {
+  if (marketplace && error?.status === 409) return <CampusCollegePicker onSaved={() => {
     api<Profile>("/account/profile").then(profile => setCollegeName(profile.collegeName ?? undefined)).catch(() => {});
     update({ ...query, page: 0 });
   }} />;
@@ -140,17 +144,20 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
     {national && <ExploreHero activeFilter={quickFilter} onFilter={toggleFilter} />}
     <section ref={resources} id={national ? "academic-resources" : undefined} className="discovery stack">
       {national ? <h2>Academic resources</h2> : <header className="campus-heading">
-        <h1>{marketplace ? "Marketplace" : "Study notes"} <span>at {collegeName ?? "your college"}</span></h1>
+        {marketplace ? <h1>Marketplace <span>at {collegeName ?? "your college"}</span></h1>
+          : <MaterialCollegePicker colleges={page?.filters?.colleges ?? []}
+              selectedId={query.collegeId === undefined ? page?.filters?.selectedCollegeId : query.collegeId}
+              onSelect={collegeId => update({ ...query, collegeId, branch: "", semester: "", materialType: "", page: 0 })} />}
       </header>}
       {marketplace && catalogError && !error && <Feedback error>Marketplace categories are unavailable. You can still search listings.</Feedback>}
       {marketplace ? <MarketplaceFilters catalog={catalog} query={query}
         onApply={filters => update({ ...filters, subject: "", materialType: "", branch: "", semester: "", page: 0 })} />
       : campusMaterials ? <div className="campus-material-filters">
-        <label>Branch<select value={query.branch} onChange={event => filterMaterials({ branch: event.target.value })}>
+        <label>Branch<select disabled={loading && switchingCollege} value={query.branch} onChange={event => filterMaterials({ branch: event.target.value })}>
           <option value="">All branches</option>
           {page?.filters?.branches.map(branch => <option key={branch}>{branch}</option>)}
         </select></label>
-        <label>Semester<select value={query.semester} onChange={event => filterMaterials({ semester: event.target.value })}>
+        <label>Semester<select disabled={loading && switchingCollege} value={query.semester} onChange={event => filterMaterials({ semester: event.target.value })}>
           <option value="">All semesters</option>
           {page?.filters?.semesters.map(semester => <option key={semester} value={semester}>Semester {semester}</option>)}
         </select></label>
@@ -170,7 +177,7 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
         {sortField}
         <button type="submit">Search</button>
       </form>}
-      {loading && !page && <SkeletonGrid marketplace={marketplace} />}
+      {loading && (!page || switchingCollege) && <SkeletonGrid marketplace={marketplace} />}
       {error && <Feedback error>{error.text} <button onClick={() => update({ ...query })}>Retry</button> {!national && (error.status === 401 || error.status === 403) &&
         <Link href="/account">{error.status === 401 ? "Sign in" : "Edit profile"}</Link>}</Feedback>}
       {showPreviews && cards.length > 0 && <p className="muted">Sample resources to preview the marketplace.</p>}
@@ -178,7 +185,7 @@ export function Discovery({ scope, initialSearch = "", shell = false }: { scope:
       {!loading && !error && !cards.length && <Empty title="No matching resources.">
         Try fewer filters. <button type="button" className="text-button" onClick={() => resources.current?.querySelector<HTMLElement>("input, select")?.focus()}>Back to filters</button>
       </Empty>}
-      {!error && page && <Pagination page={query.page} totalPages={page.totalPages ?? 0}
+      {!error && !switchingCollege && page && <Pagination page={query.page} totalPages={page.totalPages ?? 0}
         onChange={nextPage => {
           update({ ...query, page: nextPage });
           resources.current?.scrollIntoView({ block: "start" });

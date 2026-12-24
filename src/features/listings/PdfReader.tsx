@@ -21,7 +21,7 @@ export function PdfReader({ src, name, close, initialPage = 1 }: {
 }
 
 type PageProps = {
-  src: string; initialPage?: number; onOpen?: (page: number) => void;
+  src: string; totalPages?: number | null; initialPage?: number; onOpen?: (page: number) => void;
   toolbar?: React.ReactNode; footer?: React.ReactNode;
   onMetadata?: (metadata: { language?: string; pages: number }) => void;
 };
@@ -31,7 +31,7 @@ export function PdfPages(props: PageProps) {
   return <RenderedPages key={props.src + ":" + retry} {...props} retry={() => setRetry(retry + 1)} />;
 }
 
-function RenderedPages({ src, initialPage = 1, onOpen, onMetadata, toolbar, footer, retry }: PageProps & { retry: () => void }) {
+function RenderedPages({ src, totalPages, initialPage = 1, onOpen, onMetadata, toolbar, footer, retry }: PageProps & { retry: () => void }) {
   const [rendered, setRendered] = useState<number>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
@@ -84,12 +84,26 @@ function RenderedPages({ src, initialPage = 1, onOpen, onMetadata, toolbar, foot
       <span aria-live="polite">Page {number} of {pdf.numPages}</span>
       <button type="button" className="secondary" disabled={number === pdf.numPages} onClick={() => setNumber(number + 1)}>Next</button>
     </div>);
-  if (onOpen) return <>
-    <button className="note-page" aria-busy={!ready && !error} type="button" aria-label="Open PDF viewer" onClick={() => onOpen(number)}>
-      {pageCanvas}
-    </button>
-    <div className="note-pager">{controls}</div>
-  </>;
+  if (onOpen) {
+    const pages = totalPages ?? pdf?.numPages;
+    return <>
+      <button className="note-page" aria-busy={!ready && !error} type="button"
+        aria-label={"Open PDF at page " + number} onClick={() => onOpen(number)}>
+        <span className="note-paper" data-ready={ready && !error}>{pageCanvas}</span>
+      </button>
+      {pages && <span className="note-count">{pages} {pages === 1 ? "Page" : "Pages"}</span>}
+      {error ? <div className="note-preview-error">{controls}</div> : pdf && pdf.numPages > 1 &&
+        <div className="note-pager">
+          <button type="button" aria-label="Previous page" disabled={number === 1} onClick={() => setNumber(number - 1)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <span aria-live="polite">Page {number} of {pdf.numPages}</span>
+          <button type="button" aria-label="Next page" disabled={number === pdf.numPages} onClick={() => setNumber(number + 1)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>}
+    </>;
+  }
   if (toolbar) return <><div className="document-stage">
     {pdf && <span className="document-page-count">Page {number} of {pdf.numPages}</span>}
     <div className="document-tools">{toolbar}</div>

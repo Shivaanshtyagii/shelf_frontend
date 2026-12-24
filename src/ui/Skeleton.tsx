@@ -6,9 +6,10 @@ export function SkeletonBlock({ shape = "line" }: { shape?: "line" | "short" | "
 
 export function NoteCardSkeleton() {
   return <article className="listing-card note-card" aria-hidden="true">
-    <div className="note-preview"><div className="note-frame"><SkeletonBlock shape="frame" /></div><div className="note-pager"><SkeletonBlock shape="short" /></div></div>
-    <div className="note-details"><div className="note-heading"><SkeletonBlock /><SkeletonBlock shape="short" /></div>
-      <div className="note-description"><SkeletonBlock /></div><div className="note-actions"><SkeletonBlock shape="pill" /></div>
+    <div className="note-preview"><SkeletonBlock shape="frame" /></div>
+    <div className="note-details">
+      <SkeletonBlock shape="short" /><SkeletonBlock /><SkeletonBlock shape="short" />
+      <div className="note-actions"><SkeletonBlock shape="pill" /></div>
     </div></article>;
 }
 

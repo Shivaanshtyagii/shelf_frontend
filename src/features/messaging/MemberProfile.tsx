@@ -13,6 +13,7 @@ import { ProfileShareDialog } from "./ProfileShareDialog";
 import styles from "./publicProfile.module.css";
 
 type PublicProfile = {
+  id: string;
   display_name: string; username: string; photo?: string; created_at: string;
   graduation_year?: number; verified_ac_in?: boolean;
   contact_email?: string; reviewer_name?: string;
@@ -25,7 +26,7 @@ type PublicProfile = {
   marketplace: { id: string; title: string; item_condition: string; pickup_location: string; price_minor: number }[];
 };
 
-export function MemberProfile({ id }: { id: string }) {
+export function MemberProfile({ id: identifier }: { id: string }) {
   const shareDialog = useRef<HTMLDialogElement>(null);
   const [shareUrl, setShareUrl] = useState("");
   const [person, setPerson] = useState<PublicProfile>();
@@ -40,6 +41,7 @@ export function MemberProfile({ id }: { id: string }) {
   const busy = Boolean(pending);
   const [retry, setRetry] = useState(0);
   const [notice, setNotice] = useState("");
+  const id = person?.id ?? identifier;
   const path = "/members/" + id;
 
   async function update(url: string, body?: unknown) {
@@ -54,11 +56,11 @@ export function MemberProfile({ id }: { id: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    api<PublicProfile>("/members/" + id, { signal: controller.signal })
+    api<PublicProfile>("/members/" + identifier, { signal: controller.signal })
       .then(data => { if (!controller.signal.aborted) setPerson(data); })
       .catch(cause => { if (!controller.signal.aborted) setError(message(cause)); });
     return () => controller.abort();
-  }, [id, retry]);
+  }, [identifier, retry]);
 
   if (error) return <Feedback error>{error} <button onClick={() => { setError(""); setRetry(retry + 1); }}>Retry</button></Feedback>;
   if (!person) return <ProfileHeaderSkeleton />;
