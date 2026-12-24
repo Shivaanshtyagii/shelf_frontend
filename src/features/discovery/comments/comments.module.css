@@ -1,0 +1,122 @@
+.discussion {
+  --green: #1b4d3e;
+  --subtle: #64748b;
+  --rule: #dde3e6;
+  --indent: 3.3rem;
+  min-width: 0;
+  color: #1d2930;
+  border-color: var(--rule);
+  font-size: .94rem;
+  container-type: inline-size;
+}
+.discussion button {
+  color: #475569;
+  background: transparent;
+  min-height: 2rem;
+  padding: .25rem .4rem;
+  font-size: .85rem;
+  font-weight: 600;
+  border: none;
+  border-radius: .45rem;
+  gap: .4rem;
+}
+.discussion button:hover:not(:disabled) { background: #eef5f2; color: var(--green); }
+.discussion [role=alert] { margin-top: .4rem; font-size: .87rem; color: #a41e33; }
+.heading, .heading label, .content header, .actions, .submit { display: flex; align-items: center; flex-wrap: wrap; }
+.heading { justify-content: space-between; gap: .6rem; margin-bottom: 1.15rem; }
+.heading label {
+  gap: .35rem; border: 1px solid var(--line); padding-left: .6rem; border-radius: .5rem;
+  font-size: .82rem; font-weight: 600; color: var(--ink);
+}
+.heading label span { font-size: 1rem; }
+.heading select {
+  font-size: inherit; font-weight: inherit; min-height: 2.15rem; width: auto; cursor: pointer;
+  border: 0; padding: .3rem 1.9rem .3rem 0;
+}
+.composer, .comment { display: flex; gap: .8rem; align-items: flex-start; min-width: 0; }
+.avatar {
+  display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0;
+  background: #e4f0eb; color: var(--green); text-decoration: none; border-radius: 50%;
+  overflow: hidden; font-size: 1rem; font-weight: 700;
+}
+.avatar img, .suggestions img { border-radius: 50%; object-fit: cover; }
+.fields, .content { min-width: 0; flex: 1; }
+.input { position: relative; }
+.input textarea {
+  display: block; width: 100%; border-color: #cfd8dc; padding: .62rem .8rem; min-height: 2.6rem;
+  line-height: 1.45; font-size: .93rem; field-sizing: content; max-height: 14rem; resize: vertical;
+}
+.input textarea:focus { outline: 1px solid var(--green); outline-offset: -1px; }
+.input textarea::placeholder { color: var(--subtle); }
+.submit { justify-content: flex-end; gap: .55rem; margin-top: .55rem; }
+.submit button { padding: .42rem .85rem; }
+.submit button[type=submit] { background: var(--green); color: white; }
+.submit button[type=submit]:hover:not(:disabled) { background: #12392e; color: white; }
+.suggestions, .menu > div {
+  position: absolute; z-index: 6; top: calc(100% + .35rem);
+  border-radius: .65rem; border: 1px solid var(--rule); background: white;
+  box-shadow: 0 6px 20px #162a3821; padding: .3rem;
+}
+.suggestions { left: 0; width: min(22rem, 100%); max-height: min(18rem, 45dvh); overflow-y: auto; }
+.suggestions > strong { display: block; font-size: .7rem; letter-spacing: .075em; color: var(--subtle); padding: .5rem; text-transform: uppercase; }
+.suggestions p { font-size: .84rem; color: var(--subtle); padding: .5rem; }
+.suggestions button {
+  width: 100%; align-items: center; justify-content: flex-start; gap: .65rem;
+  color: inherit; padding: .52rem; text-align: left;
+}
+.suggestions button[aria-selected=true] { background: #edf5f1; }
+.suggestions button > span { min-width: 0; overflow-wrap: anywhere; }
+.suggestions button > :first-child { flex: none; width: 32px; height: 32px; }
+.suggestions small { display: block; color: var(--subtle); font-weight: 450; font-size: .8rem; }
+.suggestions .badge { margin-left: auto; }
+.thread { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); position: relative; }
+.comment { scroll-margin-top: 2rem; border-radius: .6rem; }
+.comment:target { background: #f3f8f6; }
+.content header { gap: .22rem .6rem; min-height: 1.45rem; }
+.content header a { color: inherit; font-size: .92rem; font-weight: 680; text-decoration: none; }
+.content header a:hover, .body a:hover { text-decoration: underline; }
+.content time { color: var(--subtle); font-size: .79rem; }
+.badge { font-size: .72rem; color: white; font-weight: 600; border-radius: 1rem; padding: .06rem .52rem; background: #296653; }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; margin-top: .25rem; }
+.body a { color: var(--green); font-weight: 600; text-decoration: none; background: #edf5f1; border-radius: .35rem; padding: .05rem .18rem; }
+.actions { margin: .3rem 0 0 -.4rem; gap: .38rem; }
+.actions .like svg { color: #64748b; }
+.actions .like[aria-pressed=true] svg { color: #e11d48; }
+@media (prefers-reduced-motion: no-preference) {
+  .actions .like[aria-pressed=true] svg { animation: pop .22s ease-out; }
+}
+@keyframes pop { 50% { transform: scale(1.22); } }
+.menu { position: relative; margin-left: auto; }
+.menu summary { list-style: none; cursor: pointer; padding: 0 .55rem; line-height: 1.6rem; font-size: 1.3rem; color: #475569; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu > div { right: 0; width: 7rem; }
+.menu button { width: 100%; justify-content: start; padding-left: .7rem; }
+.menu button:last-child { color: #ae233c; }
+.content .composer { margin-top: .6rem; }
+.content .composer .avatar, .replies .avatar { width: 32px; height: 32px; }
+.discussion .toggle { color: var(--green); margin: .1rem 0 0 calc(var(--indent) - .4rem); gap: .6rem; }
+.toggle span { font-size: 1.15rem; line-height: 1; }
+.replies { margin-left: var(--indent); }
+.replies .comment { position: relative; margin-top: .9rem; }
+.replies .comment::before, .replies .comment:not(:last-child)::after {
+  content: ""; position: absolute; left: calc(1.25rem - var(--indent)); pointer-events: none;
+  width: calc(var(--indent) - 1.65rem); border-left: 1px solid var(--rule);
+}
+.replies .comment::before { top: -.9rem; height: 1.94rem; border-bottom: 1px solid var(--rule); border-radius: 0 0 0 .8rem; }
+.replies .comment:not(:last-child)::after { top: 0; bottom: 0; }
+.thread:has(.replies) > .comment::before {
+  content: ""; position: absolute; left: 1.25rem; top: 2.9rem; bottom: -2.2rem; border-left: 1px solid var(--rule);
+}
+.thread > .comment { position: relative; }
+@container (max-width: 28rem) {
+  .thread { --indent: 2.1rem; }
+  .comment, .composer { gap: .55rem; }
+  .avatar { width: 32px; height: 32px; }
+  .avatar img { width: 32px; height: 32px; }
+  .thread .composer .avatar { display: none; }
+  .suggestions { width: min(18rem, 93cqi); left: auto; right: 0; }
+  .suggestions { top: auto; bottom: calc(100% + .35rem); max-height: min(14rem, 34dvh); }
+  .content header { gap: .18rem .36rem; }
+  .heading label { padding-left: .4rem; gap: .25rem; font-size: .75rem; }
+  .input textarea { font-size: 1rem; }
+}

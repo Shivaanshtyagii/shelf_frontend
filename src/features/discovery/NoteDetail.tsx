@@ -8,6 +8,7 @@ import { PdfPages, PdfReader } from "@/features/listings/PdfReader";
 import { materialTypes, type Listing } from "@/features/listings/model";
 import { ProfileAvatar } from "@/features/account/profile/ProfileAvatar";
 import { NoteDownload } from "./NoteDownload";
+import { Comments } from "./comments/Comments";
 import { MessageButton } from "@/features/messaging/MessageButton";
 import { RatingsPanel, type RatingData } from "@/features/ratings/RatingsPanel";
 import { ReaderIcon } from "./ReaderIcon";
@@ -247,6 +248,7 @@ export function NoteDetail({ id }: { id: string }) {
               />
             )}
           </article>
+          <Comments key={id} material={id} uploader={note.ownerId} />
         </div>
         <aside className="stack">
           <section className="panel stack author-card">

@@ -1,7 +1,7 @@
 import { neonAuthEnabled } from "@/features/account/neon/config";
 import { neonAuth } from "@/features/account/neon/server";
 
-const publicReads = new Set(["explore", "institutions", "capabilities", "health"]);
+const publicReads = new Set(["institutions", "capabilities", "health"]);
 const backend = process.env.SHELF_API_ORIGIN ?? "http://localhost:8080";
 const origin = process.env.SHELF_WEB_ORIGIN ?? "http://localhost:3000";
 
@@ -33,7 +33,7 @@ async function forward(request: Request, { params }: RouteContext<"/api/shelf/[.
       if (response.status >= 500) return problem(503, "Sign-in is temporarily unavailable.");
       const data = response.ok ? await response.json() : null;
       if (typeof data?.token !== "string" || !data.token) {
-        if (!(read && (resource === "campus" || /^members\/[\w-]+$/.test(resource) || /^notes\/[\w-]+(?:\/download)?$/.test(resource)) && (response.ok || response.status === 401))) return problem(401, "Sign in to continue.");
+        if (!(read && (resource === "explore" || resource === "campus" || /^members\/[\w-]+$/.test(resource) || /^notes\/[\w-]+(?:\/(?:download|comments))?$/.test(resource)) && (response.ok || response.status === 401))) return problem(401, "Sign in to continue.");
       } else {
         sessionCookies = response.headers.getSetCookie();
         headers.set("Authorization", "Bearer " + data.token);
