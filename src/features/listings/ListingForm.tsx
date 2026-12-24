@@ -82,6 +82,12 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
         ? "Cloud uploads are unavailable. Try again later to upload notes."
         : "Cloud uploads are unavailable. Remove the attachment to save details only.");
       if (publish && !files.length && !existing) throw new Error("Choose an attachment before creating the listing.");
+      if (files.length) {
+        setProgress("Checking title and description…");
+        await api("/listings/check-text", { method: "POST", body: {
+          title: values.get("title"), description: values.get("description"),
+        } });
+      }
       const ids: string[] = [];
       const clientModerationSignals: ClientModeration[] = [];
       for (const file of files) {
@@ -123,14 +129,14 @@ export function ListingForm({ storageEnabled, original }: { storageEnabled: bool
       setListing(next);
       setFiles([]);
       setRemoved(false);
-      setNotice({ text: next.status === "PENDING" ? "Sent for review." : editingPublished ? "Changes saved." : publish ? "Listing published." : "Draft saved.", error: false });
+      setNotice({ text: next.status === "PENDING" ? "Checking upload…" : editingPublished ? "Changes saved." : publish ? "Listing published." : "Draft saved.", error: false });
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : message(error), error: true });
     } finally { setSubmitting(undefined); setProgress(""); setProgressPercent(undefined); }
   }
 
   if (listing && !editingPublished && !["DRAFT", "REJECTED"].includes(listing.status)) return <div className="stack">
-    <p>{listing.status === "APPROVED" ? "Listing published." : listing.status === "PENDING" ? "Under review." : "This listing is closed for editing."}</p>
+    <p>{listing.status === "APPROVED" ? "Listing published." : listing.status === "PENDING" ? "Checking upload. You can follow its status in My Stuff." : "This listing is closed for editing."}</p>
     <Link href="/my-stuff">Go to My Stuff</Link></div>;
   return <form className="stack narrow" onSubmit={save}>
     <fieldset disabled={busy || editingPublished} className="destinations"><legend>Where to list</legend>

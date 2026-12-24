@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { currentMember } from "@/features/account/session";
 import type { Member } from "@/features/account/model";
 import { api, message } from "@/lib/api";
@@ -83,18 +83,57 @@ function Results({ page, setPage, drafts, title, scope, onChange }: {
   const [items, setItems] = useState<Listing[]>();
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Listing>();
+  const refreshCounts = useEffectEvent(onChange);
   useEffect(() => {
     const abort = new AbortController();
     setLoading(true);
     setError("");
     const query = new URLSearchParams({ drafts: String(drafts), page: String(page), title });
     if (scope) query.set("scope", scope);
-    const timer = window.setTimeout(() => {
-      api<Listing[]>("/listings/mine?" + query, { signal: abort.signal })
-        .then(rows => { if (!abort.signal.aborted) setItems(rows); })
-        .catch(cause => { if (!abort.signal.aborted) setError(message(cause)); })
-        .finally(() => { if (!abort.signal.aborted) setLoading(false); });
-    }, title ? 180 : 0);
+    let timer: number;
+    let attempts = 0;
+    let lastActivity = Date.now();
+    let paused = false;
+    const resume = () => {
+      if (document.hidden || !navigator.onLine) return;
+      lastActivity = Date.now();
+      if (paused) {
+        paused = false;
+        timer = window.setTimeout(load, 0);
+      }
+    };
+    const load = async () => {
+      if (abort.signal.aborted) return;
+      if (attempts && (document.hidden || !navigator.onLine || Date.now() - lastActivity >= 120000)) {
+        paused = true;
+        return;
+      }
+      try {
+        const rows = await api<Listing[]>("/listings/mine?" + query, { signal: abort.signal });
+        if (abort.signal.aborted) return;
+        setItems(rows);
+        if (!rows.some(row => row.scanInProgress)) {
+          if (attempts) refreshCounts();
+          return;
+        }
+      } catch (cause) {
+        if (abort.signal.aborted) return;
+        if (!attempts) {
+          setError(message(cause));
+          return;
+        }
+      } finally {
+        if (!abort.signal.aborted) setLoading(false);
+      }
+      if (attempts < 7) {
+        timer = window.setTimeout(load, Math.min(30000, 4000 * 2 ** attempts++));
+      }
+    };
+    document.addEventListener("visibilitychange", resume, { signal: abort.signal });
+    for (const event of ["online", "pointerdown", "keydown", "scroll"]) {
+      window.addEventListener(event, resume, { signal: abort.signal });
+    }
+    timer = window.setTimeout(load, title ? 180 : 0);
     return () => { clearTimeout(timer); abort.abort(); };
   }, [drafts, page, title, scope, revision]);
 
@@ -133,7 +172,7 @@ function ListingCard({ item, onDelete }: { item: Listing; onDelete: () => void }
     <div className={styles.info}>
       <div className={styles.heading}>
         <h2>{published && !physical ? <Link href={`/notes/${item.id}`}>{item.title}</Link> : item.title}</h2>
-        <span className={published ? "tag" : styles.status}>{published ? "Published" : item.status === "PENDING" ? "Under review" : statusLabel(item.status)}</span>
+        <span className={published ? "tag" : styles.status}>{published ? "Published" : item.scanInProgress ? "Checking upload" : item.status === "PENDING" ? "Under review" : statusLabel(item.status)}</span>
       </div>
       <div className={styles.metadata}>
         <span>{categories[item.scope]}</span>

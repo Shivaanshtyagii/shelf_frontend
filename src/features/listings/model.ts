@@ -21,7 +21,7 @@ export type Card = {
   publishedAt: string | null;
 };
 export type Listing = Card & {
-  ownerId: string; institutionId: string | null; assetId: string | null; status: ListingStatus; revision: number;
+  ownerId: string; institutionId: string | null; assetId: string | null; status: ListingStatus; scanInProgress?: boolean; revision: number;
 };
 export type ListingPage = { items: Card[]; page: number; hasNext: boolean; totalPages: number; filters?: { branches: string[]; semesters: number[] } | null };
 
