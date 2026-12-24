@@ -1,5 +1,7 @@
 "use client";
 
+import { buddyReact } from "@/ui/StudyBuddyMascot";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, message } from "@/lib/api";
 import { scanUpload } from "@/lib/client-moderation";
@@ -61,9 +63,11 @@ export function ProfilePhotoEditor({ member, compact = false }: { member: Member
       if (result?.status === "PENDING_REVIEW") {
         setFile(undefined);
         form.reset();
+        buddyReact("alert");
         setNotice({ text: "Photo sent for review.", error: false });
         return;
       }
+      buddyReact("encouraging");
       setPhotoId(assetId);
       setFile(undefined);
       form.reset();
