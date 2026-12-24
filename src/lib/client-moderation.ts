@@ -2,6 +2,11 @@ type Model = Awaited<ReturnType<typeof import("nsfwjs/core").load>>;
 let model: Promise<Model> | undefined;
 
 export type ClientModeration = { sampledPages: number[]; clientFlagHint: boolean; maxScore: number; scannerVersion: string };
+export function scanResult(sampledPages: number[], maxScore: number, requireReview = false): ClientModeration {
+  if (maxScore > .70) throw new Error("Upload blocked because the file may contain explicit content.");
+  return { sampledPages, maxScore, clientFlagHint: requireReview || maxScore >= .40, scannerVersion: "NSFWJS-MobileNetV2" };
+}
+
 export function samplePages(count: number) {
   if (count <= 3) return Array.from({ length: count }, (_, index) => index + 1);
   return [...new Set((count <= 12 ? [0, .5, 1] : [0, .25, .5, .75, 1]).map(fraction => 1 + Math.round((count - 1) * fraction)))];
@@ -16,7 +21,6 @@ async function classifier() {
 }
 
 export async function scanUpload(file: File): Promise<ClientModeration> {
-  const scannerVersion = "NSFWJS-MobileNetV2";
   const sampledPages: number[] = [];
   let maxScore = 0;
   try {
@@ -59,8 +63,8 @@ export async function scanUpload(file: File): Promise<ClientModeration> {
       }
     } finally { canvas.width = canvas.height = 1; }
   } catch {
-    return { sampledPages, maxScore, clientFlagHint: true, scannerVersion };
+    // A PDF can still be checked by the server if the browser couldn't finish.
+    return scanResult(sampledPages, maxScore, file.type !== "application/pdf");
   }
-  if (maxScore > .70) throw new Error("Upload blocked because the file may contain explicit content.");
-  return { sampledPages, maxScore, clientFlagHint: maxScore >= .40, scannerVersion };
+  return scanResult(sampledPages, maxScore);
 }
