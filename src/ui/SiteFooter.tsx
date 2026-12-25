@@ -7,7 +7,7 @@ export function SiteFooter() {
       <div className="site-footer-inner">
         <div className="site-footer-content">
           <div className="site-footer-brand">
-            <Wordmark />
+            <Wordmark onDark />
             <p>Study notes and campus essentials shared by students.</p>
           </div>
           <nav aria-label="Footer navigation">

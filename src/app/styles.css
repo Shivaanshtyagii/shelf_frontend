@@ -61,10 +61,8 @@ input::placeholder { color: #607373; }
 
 .site-header { background: white; border-bottom: 1px solid var(--line); }
 .site-header-inner { max-width: 78rem; margin: 0 auto; display: flex; align-items: center; gap: 2.6rem; padding: 0.95rem 2rem; }
-.wordmark { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--ink); font-size: 1.75rem; font-weight: 780; letter-spacing: -0.075em; }
-.wordmark-icon { width: 1.42rem; height: 1.42rem; border-radius: 0.25rem; background: var(--accent); position: relative; }
-.wordmark-icon::before { content: ""; position: absolute; inset: 0.22rem 0.27rem 0.28rem; border: solid #ecf4ec; border-width: 0 1px 1px; transform: skewY(-10deg); }
-.wordmark-icon::after { content: ""; position: absolute; inset: 0.3rem 0.62rem 0.35rem; border-left: 1px solid #ecf4ec; }
+.wordmark { display: inline-flex; align-items: center; flex: 0 0 auto; text-decoration: none; }
+.wordmark img { display: block; width: 9.5rem; height: auto; }
 .site-header nav { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
 .site-header nav a, .account-link { padding: 0.5rem 0.65rem; color: var(--muted); text-decoration: none; font-weight: 600; border-radius: 0.5rem; }
 .site-header nav a:hover, .site-header nav a[aria-current], .account-link:hover { background: var(--soft); color: var(--accent); }
@@ -75,8 +73,7 @@ input::placeholder { color: #607373; }
 .site-footer-content { display: grid; grid-template-columns: 1fr minmax(0, 27rem); gap: 2rem; padding-bottom: 2.5rem; }
 .site-footer-brand { display: grid; gap: 0.65rem; align-content: start; justify-items: start; }
 .site-footer-brand p { max-width: 28ch; }
-.site-footer .wordmark { color: #fff; }
-.site-footer .wordmark-icon { background: #2e6c5e; }
+.site-footer .wordmark img { width: 11.2rem; }
 .site-footer nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .site-footer h2 { color: #fff; font-size: 1rem; line-height: inherit; letter-spacing: normal; }
 .site-footer ul { margin: 0.4rem 0 0; padding: 0; list-style: none; }
@@ -244,7 +241,7 @@ button.danger:hover:not(:disabled) { background: #fff0ed; }
   .profile-link > span:not(.profile-avatar), .profile-link > svg:last-child { display:none; }
   .account-menu .profile-link { padding:.2rem; }
   .site-header .document-search { order:3; flex-basis:100%; }
-  .site-header .wordmark { font-size:1.38rem; }
+  .site-header .wordmark img { width: 7.55rem; }
 }
 
 .account-page:has(.profile-editor) { width:100%; }
