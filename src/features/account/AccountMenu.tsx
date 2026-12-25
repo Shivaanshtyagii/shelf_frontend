@@ -66,6 +66,17 @@ export function AccountMenu() {
     };
   }, [member]);
 
+  const memberId = member?.id;
+  const [ownerId, setOwnerId] = useState<string>();
+  useEffect(() => {
+    if (!memberId) return;
+    const abort = new AbortController();
+    api<{ allowed: boolean }>("/owner/access", { signal: abort.signal }).then(result => {
+      if (!abort.signal.aborted) setOwnerId(result?.allowed === true ? memberId : undefined);
+    }).catch(() => { if (!abort.signal.aborted) setOwnerId(undefined); });
+    return () => abort.abort();
+  }, [memberId, path]);
+
   const count = member ? unread : 0;
   const messages = <Link href="/messages" className="button secondary inbox-link" title="Messages"
     aria-current={path === "/messages" ? "page" : undefined} aria-label={count ? `Messages, ${count} unread` : "Messages"}>
@@ -94,6 +105,7 @@ export function AccountMenu() {
     <div className="account-links">
       <Link href="/account/dashboard" onClick={closeMenu}>My profile</Link>
       <Link href="/my-stuff" onClick={closeMenu}>My Stuff &amp; Saved Library</Link>
+      {ownerId && ownerId === member.id && <Link href="/owner" prefetch={false} onClick={closeMenu}>Admin</Link>}
     </div>
   </details></>;
 }
