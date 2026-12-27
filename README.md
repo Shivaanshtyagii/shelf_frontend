@@ -26,3 +26,8 @@ npm run build
 ### Google Maps pickup locations
 
 Only after reviewing billing and setting provider quotas, set `NEXT_PUBLIC_ENABLE_GOOGLE_PLACES=true` and `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in `.env.local` and restart Next.js to enable Google place suggestions. Enable Maps JavaScript API, Places API (New), and Maps Embed API in the key’s Google Cloud project. Restrict the browser key to those APIs and your local and production website origins. For the production build, explicitly pass both variables at build time. Existing text addresses continue to open in Google Maps.
+
+### Mobile app pages
+
+- `/mobile-auth/return` hands a Google sign-in back to the app. `/mobile-auth/reset` is where password reset emails from the app land. It offers the app and this site's own form.
+- `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` let note and profile links open in the app. They answer 404 until `SHELF_ANDROID_CERT_SHA256` and `SHELF_APPLE_TEAM_ID` are set in the server's environment. Both values are public.
