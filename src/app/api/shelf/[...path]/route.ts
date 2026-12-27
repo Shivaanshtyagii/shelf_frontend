@@ -4,6 +4,7 @@ import { neonAuth } from "@/features/account/neon/server";
 const publicReads = new Set(["institutions", "capabilities", "health"]);
 const backend = process.env.SHELF_API_ORIGIN ?? "http://localhost:8080";
 const origin = process.env.SHELF_WEB_ORIGIN ?? "http://localhost:3000";
+const bearerToken = /^Bearer +([\w.~+/-]+=*)$/i;
 
 function problem(status: number, detail: string) {
   return Response.json({ detail }, { status, headers: { "Cache-Control": "no-store" } });
@@ -12,7 +13,15 @@ function problem(status: number, detail: string) {
 async function forward(request: Request, { params }: RouteContext<"/api/shelf/[...path]">) {
   if (!neonAuthEnabled) return problem(404, "This route is unavailable.");
   const read = request.method === "GET";
-  if (!read && request.headers.get("origin") !== origin) {
+  // Any Authorization header selects the mobile path, which never falls back to cookies or guest access.
+  const authorization = request.headers.get("authorization");
+  const bearer = authorization === null ? undefined : bearerToken.exec(authorization)?.[1];
+  if (authorization !== null && (!bearer || request.headers.has("cookie"))) {
+    return problem(400, "Send either one bearer token or browser cookies.");
+  }
+  // Native apps send no Origin. Cookie writes always need Shelf's, and a browser's foreign Origin is never accepted.
+  const requestOrigin = request.headers.get("origin");
+  if (!read && requestOrigin !== origin && !(bearer && requestOrigin === null)) {
     return problem(403, "This request must originate from Shelf.");
   }
   const { path } = await params;
@@ -25,7 +34,9 @@ async function forward(request: Request, { params }: RouteContext<"/api/shelf/[.
   let sessionCookies: string[] = [];
 
   try {
-    if (!guestRead) {
+    if (bearer) {
+      headers.set("Authorization", "Bearer " + bearer);
+    } else if (!guestRead) {
       const tokenRequest = new Request(new URL("/api/auth/token", origin), {
         headers: { cookie: request.headers.get("cookie") ?? "" },
       });
@@ -48,12 +59,13 @@ async function forward(request: Request, { params }: RouteContext<"/api/shelf/[.
       cache: "no-store",
       signal: request.signal,
     } as RequestInit);
-    if (!guestRead && upstream.status === 401) {
+    // The mobile app refreshes its token on a 401, so only the cookie path reports a mismatch.
+    if (!bearer && !guestRead && upstream.status === 401) {
       return problem(502, "Neon signed you in, but Shelf could not validate the session. Check that both apps use the same Neon branch.");
     }
     const responseHeaders = new Headers({ "Cache-Control": "no-store" });
     for (const cookie of sessionCookies) responseHeaders.append("Set-Cookie", cookie);
-    for (const name of ["content-type", "content-disposition", "location"]) {
+    for (const name of ["content-type", "content-disposition", "location", ...(bearer ? ["www-authenticate"] : [])]) {
       const value = upstream.headers.get(name);
       if (value) responseHeaders.set(name, value);
     }
