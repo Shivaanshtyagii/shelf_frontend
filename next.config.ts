@@ -5,6 +5,8 @@ const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   turbopack: { root: process.cwd() },
+  // The dev server logs full addresses, and this one carries a one-time sign-in code.
+  logging: { incomingRequests: { ignore: [/^\/mobile-auth\/return(?:\?|$)/] } },
   async rewrites() {
     if (process.env.NEXT_PUBLIC_SHELF_NEON_AUTH === "true") return [];
     return { beforeFiles: [{ source: "/api/:path*", destination: backend + "/api/:path*" }] };
