@@ -13,6 +13,8 @@ npm run dev:neon
 
 Open http://localhost:3000. The frontend handles Neon Auth at `/api/auth` and forwards app requests from `/api/shelf` to Spring Boot on port 8080 by default. Set `SHELF_API_ORIGIN` if Spring runs on a different address. The [backend setup instructions](../backend/README.md#managed-neon-sign-in-on-the-development-branch) list the Neon Auth variables needed in `frontend/.env.local`.
 
+Browsers use session cookies on `/api/shelf`, and writes need Shelf's `Origin`. The mobile app sends `Authorization: Bearer <Neon JWT>` without cookies or an `Origin`. Spring validates that token and its 401 is returned unchanged so the app can refresh. Malformed authorization, or authorization sent with cookies, gets a 400.
+
 Camera capture is supported by the device file picker when available. Scan conversion and PDF download run locally. Saving a cloud attachment requires a verified account and the backend's upload capability.
 
 ```sh
